@@ -297,7 +297,7 @@
       "endpoint": "u2",
       "source": "page",
       "evidence": "cdp",
-      "outcome": "browserFailed"
+      "outcome": "completed"
     }
   ],
   "reconciliation": [

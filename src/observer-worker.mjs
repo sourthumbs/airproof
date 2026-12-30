@@ -534,60 +534,9 @@ async function main() {
       }
     }, hookNonce);
 
-    // Layer B: Playwright context-wide route & WebSocket interception
-    await context.route('**/*', async (route) => {
-      const req = route.request();
-      const urlStr = req.url();
-      const kind = mapResourceTypeToKind(req.resourceType(), urlStr);
-
-      let parsed;
-      try {
-        parsed = new URL(urlStr);
-      } catch {
-        await route.abort('blockedbyclient').catch(() => {});
-        return;
-      }
-
-      if (parsed.protocol === 'data:' || parsed.protocol === 'blob:' || parsed.protocol === 'about:') {
-        await route.continue().catch(() => {});
-        return;
-      }
-
-      if (parsed.origin === origin) {
-        await route.continue().catch(() => {});
-        return;
-      }
-
-      routeAbortedUrls.add(urlStr);
-      let outcome = 'attempt';
-      try {
-        await route.abort('blockedbyclient');
-        outcome = 'harnessAborted';
-      } catch {
-        limits.add('ambiguous');
-        outcome = 'unknown';
-      }
-
-      let source = 'page';
-      try {
-        const f = req.frame();
-        if (f && f !== f.page()?.mainFrame()) source = 'frame';
-      } catch {
-        source = 'dedicated';
-      }
-
-      recordRaw({
-        step: currentStep,
-        url: urlStr,
-        kind,
-        source,
-        evidence: 'route',
-        outcome,
-        hasHeaders: true,
-        hasBody: Boolean(req.postData()),
-      });
-    });
-
+    // Layer B: Single unified browser-level CDP Fetch interceptor + Playwright WebSocket routing.
+    // Avoids competing Fetch.enable handlers so EVERY page, frame, popup, and dedicated-worker
+    // request gets exact `networkId` correlation AND immediate BlockedByClient abort!
     if (typeof context.routeWebSocket === 'function') {
       await context.routeWebSocket('**/*', async (ws) => {
         const urlStr = ws.url();
@@ -644,19 +593,16 @@ async function main() {
       });
     };
 
-    // Browser-level Fetch observation records exact Chromium `networkId -> { url, kind, step }`
-    // so child-worker CDP `Network.loadingFailed(requestId)` correlates 1-to-1 by exact requestId
-    // in either arrival order with zero heuristic guessing across targets or steps.
+    // Single unified browser-level Fetch interceptor: records exact `networkId -> { url, kind, step }`
+    // AND aborts all external requests with BlockedByClient so zero competing Fetch handlers exist!
     let browserCdp = null;
     try {
       browserCdp = await browser.newBrowserCDPSession();
-      browserCdp.on('Fetch.requestPaused', (ev) => {
-        if (ev.networkId && ev.request?.url) {
-          const meta = {
-            url: ev.request.url,
-            kind: mapResourceTypeToKind(ev.resourceType, ev.request.url),
-            step: currentStep,
-          };
+      browserCdp.on('Fetch.requestPaused', async (ev) => {
+        const urlStr = ev.request?.url || '';
+        const kind = mapResourceTypeToKind(ev.resourceType, urlStr);
+        if (ev.networkId && urlStr) {
+          const meta = { url: urlStr, kind, step: currentStep };
           networkIdMeta.set(ev.networkId, meta);
           if (childFailedByReqId.has(ev.networkId)) {
             const failInfo = childFailedByReqId.get(ev.networkId);
@@ -664,7 +610,46 @@ async function main() {
             emitMatchedChildFailure(ev.networkId, meta, failInfo);
           }
         }
-        browserCdp.send('Fetch.continueRequest', { requestId: ev.requestId }).catch(() => {});
+
+        let isPermitted = false;
+        try {
+          const parsed = new URL(urlStr);
+          if (
+            parsed.protocol === 'data:' ||
+            parsed.protocol === 'blob:' ||
+            parsed.protocol === 'about:' ||
+            parsed.origin === origin
+          ) {
+            isPermitted = true;
+          }
+        } catch {
+          isPermitted = false;
+        }
+
+        if (isPermitted) {
+          browserCdp.send('Fetch.continueRequest', { requestId: ev.requestId }).catch(() => {});
+          return;
+        }
+
+        routeAbortedUrls.add(urlStr);
+        let outcome = 'attempt';
+        try {
+          await browserCdp.send('Fetch.failRequest', { requestId: ev.requestId, errorReason: 'BlockedByClient' });
+          outcome = 'harnessAborted';
+        } catch {
+          limits.add('ambiguous');
+          outcome = 'unknown';
+        }
+        recordRaw({
+          step: currentStep,
+          url: urlStr,
+          kind,
+          source: ev.frameId ? 'page' : 'unknown',
+          evidence: 'route',
+          outcome,
+          hasHeaders: Boolean(ev.request?.headers && Object.keys(ev.request.headers).length),
+          hasBody: Boolean(ev.request?.hasPostData),
+        });
       });
       await browserCdp.send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
     } catch {
