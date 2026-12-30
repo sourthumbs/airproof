@@ -14,6 +14,7 @@ import {
 import { snapshotArtifact, computeRootDigest } from '../src/manifest.mjs';
 import { RedactionLedger } from '../src/redaction.mjs';
 import { parseHeadersFile, resolveHeadersForPath } from '../src/headers.mjs';
+import { createChildCdpRouter } from '../src/cdp-router.mjs';
 
 describe('AirProof core invariants & red-team regressions (unit)', () => {
   it('computes deterministic binary root SHA-256 and rejects symlinks & intermediate dir symlinks', () => {
@@ -229,5 +230,99 @@ describe('AirProof core invariants & red-team regressions (unit)', () => {
     });
     assert.equal(res.status, 2);
     assert.match(res.stderr, /Unknown option/);
+  });
+
+  it('recursively unwraps nested Target.receivedMessageFromTarget envelopes and routes nested commands', async () => {
+    const networkEvents = [];
+    const limits = [];
+    const sentEnvelopes = [];
+
+    const router = createChildCdpRouter({
+      sendRoot: async (method, params) => {
+        sentEnvelopes.push({ method, params });
+        // Auto-ACK depth-1 and depth-2 commands through the same recursive path!
+        const inner = JSON.parse(params.message);
+        if (inner.method === 'Target.sendMessageToTarget') {
+          const leaf = JSON.parse(inner.params.message);
+          queueMicrotask(() => {
+            router.handleReceivedMessage(
+              [],
+              params.sessionId,
+              JSON.stringify({
+                method: 'Target.receivedMessageFromTarget',
+                params: {
+                  sessionId: inner.params.sessionId,
+                  message: JSON.stringify({ id: leaf.id, result: {} }),
+                },
+              })
+            );
+          });
+        } else {
+          queueMicrotask(() => {
+            router.handleReceivedMessage([], params.sessionId, JSON.stringify({ id: inner.id, result: {} }));
+          });
+        }
+      },
+      onNetworkEvent: (tag, source, method, params) => networkEvents.push({ tag, source, method, params }),
+      onLimit: (l) => limits.push(l),
+      ackTimeoutMs: 500,
+    });
+
+    // Attach depth-1 iframe target
+    router.attachTarget([], 'frame1', { type: 'iframe' }, true);
+    // Depth-1 iframe emits nested Target.attachedToTarget for a dedicated worker!
+    router.handleReceivedMessage(
+      [],
+      'frame1',
+      JSON.stringify({
+        method: 'Target.attachedToTarget',
+        params: { sessionId: 'worker2', targetInfo: { type: 'worker' }, waitingForDebugger: true },
+      })
+    );
+    const drained = await router.drainAttachments(1000);
+    assert.equal(drained, true);
+    assert.equal(limits.length, 0);
+
+    // Deliver one direct (depth-1) and one nested (depth-2) Network.requestWillBeSent event
+    router.handleReceivedMessage(
+      [],
+      'frame1',
+      JSON.stringify({ method: 'Network.requestWillBeSent', params: { requestId: 'r1', request: { url: 'https://direct.example/a' } } })
+    );
+    router.handleReceivedMessage(
+      [],
+      'frame1',
+      JSON.stringify({
+        method: 'Target.receivedMessageFromTarget',
+        params: {
+          sessionId: 'worker2',
+          message: JSON.stringify({
+            method: 'Network.requestWillBeSent',
+            params: { requestId: 'r2', request: { url: 'https://nested.example/b' } },
+          }),
+        },
+      })
+    );
+
+    assert.equal(networkEvents.length, 2);
+    assert.equal(networkEvents[0].source, 'frame');
+    assert.equal(networkEvents[0].params.request.url, 'https://direct.example/a');
+    assert.equal(networkEvents[1].source, 'dedicated');
+    assert.equal(networkEvents[1].params.request.url, 'https://nested.example/b');
+  });
+
+  it('drainAttachments loops until newly added attachments finish and records instrumentation on deadline expiry', async () => {
+    const limits = [];
+    const router = createChildCdpRouter({
+      sendRoot: () => new Promise(() => {}), // never resolves -> forces deadline expiry
+      onNetworkEvent: () => {},
+      onLimit: (l) => limits.push(l),
+      ackTimeoutMs: 5000,
+    });
+
+    router.attachTarget([], 'slow-worker', { type: 'worker' }, true);
+    const ok = await router.drainAttachments(80);
+    assert.equal(ok, false);
+    assert.ok(limits.includes('instrumentation'));
   });
 });

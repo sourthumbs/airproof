@@ -24,6 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { parseHeadersFile, resolveHeadersForPath } from './headers.mjs';
+import { createChildCdpRouter } from './cdp-router.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -377,7 +378,7 @@ async function main() {
   const routeAbortedUrls = new Set();
   const cspBlockedUrls = new Set();
   const hookNonce = crypto.randomBytes(16).toString('hex');
-  const pendingAttachments = new Set();
+  const childRouters = [];
 
   const recordRaw = (ev) => {
     if (rawEvents.length >= MAX_RAW_EVENTS) {
@@ -769,99 +770,20 @@ async function main() {
         cdp.on(method, (params) => handleNetworkEvent(label, 'page', method, params));
       }
 
-      // Real CDP child-target worker/frame instrumentation using non-flattened protocol messages.
-      // Awaits genuine child acknowledgements and records `instrumentation` limit on protocol error or timeout.
-      const childSessions = new Map(); // sessionId -> sourceType
-      const pendingChildReplies = new Map(); // `${sessionId}:${id}` -> (msg) => void
-      const sendToChildAndWait = (sessionId, method, params = {}) =>
-        new Promise((resolve, reject) => {
-          const id = nextCdpId++;
-          const key = `${sessionId}:${id}`;
-          const t = setTimeout(() => {
-            pendingChildReplies.delete(key);
-            reject(new Error(`CDP child timeout: ${method}`));
-          }, 2000);
-          pendingChildReplies.set(key, (msg) => {
-            clearTimeout(t);
-            pendingChildReplies.delete(key);
-            if (msg.error) {
-              const err = new Error(msg.error.message || `CDP child error: ${method}`);
-              err.code = msg.error.code;
-              reject(err);
-            } else {
-              resolve(msg.result);
-            }
-          });
-          cdp
-            .send('Target.sendMessageToTarget', {
-              sessionId,
-              message: JSON.stringify({ id, method, params }),
-            })
-            .catch((err) => {
-              clearTimeout(t);
-              pendingChildReplies.delete(key);
-              reject(err);
-            });
-        });
-
-      const attachChildSession = (sessionId, targetInfo, waitingForDebugger) => {
-        const tType = targetInfo?.type || '';
-        const sourceType =
-          tType === 'worker'
-            ? 'dedicated'
-            : tType === 'shared_worker'
-              ? 'shared'
-              : tType === 'service_worker'
-                ? 'service'
-                : tType === 'iframe'
-                  ? 'frame'
-                  : 'unknown';
-        childSessions.set(sessionId, sourceType);
-        const task = (async () => {
-          try {
-            await sendToChildAndWait(sessionId, 'Network.enable');
-            if (waitingForDebugger) {
-              await sendToChildAndWait(sessionId, 'Runtime.runIfWaitingForDebugger');
-            }
-            try {
-              await sendToChildAndWait(sessionId, 'Target.setAutoAttach', {
-                autoAttach: true,
-                waitForDebuggerOnStart: true,
-                flatten: false,
-              });
-            } catch (subErr) {
-              if (subErr?.code !== -32601) {
-                limits.add('instrumentation');
-              }
-            }
-          } catch {
-            limits.add('instrumentation');
-          }
-        })();
-        pendingAttachments.add(task);
-        task.finally(() => pendingAttachments.delete(task));
-      };
+      // Recursive non-flattened CDP child-target router (handles nested workers/frames & drains cleanly)
+      const router = createChildCdpRouter({
+        sendRoot: (method, params) => cdp.send(method, params),
+        onNetworkEvent: handleNetworkEvent,
+        onLimit: (lim) => limits.add(lim),
+      });
+      childRouters.push(router);
 
       cdp.on('Target.receivedMessageFromTarget', (ev) => {
-        const sourceType = childSessions.get(ev.sessionId) || 'unknown';
-        try {
-          const msg = JSON.parse(ev.message);
-          if (msg.id !== undefined) {
-            const cb = pendingChildReplies.get(`${ev.sessionId}:${msg.id}`);
-            if (cb) cb(msg);
-          }
-          if (msg.method === 'Target.attachedToTarget' && msg.params?.sessionId) {
-            attachChildSession(msg.params.sessionId, msg.params.targetInfo, msg.params.waitingForDebugger);
-          } else if (msg.method && msg.method.startsWith('Network.')) {
-            handleNetworkEvent(`child:${ev.sessionId}`, sourceType, msg.method, msg.params || {});
-          }
-        } catch {
-          limits.add('instrumentation');
-        }
+        router.handleReceivedMessage([], ev.sessionId, ev.message);
       });
 
       cdp.on('Target.attachedToTarget', (ev) => {
-        attachChildSession(ev.sessionId, ev.targetInfo, ev.waitingForDebugger);
+        router.attachTarget([], ev.sessionId, ev.targetInfo, ev.waitingForDebugger);
       });
 
       try {
@@ -1049,9 +971,9 @@ async function main() {
       await page.waitForTimeout(effectiveDwell).catch(() => {});
     }
 
-    // Wait for any in-flight child target attachment handshakes before finalizing evidence
-    if (pendingAttachments.size > 0) {
-      await Promise.race([Promise.allSettled([...pendingAttachments]), new Promise((r) => setTimeout(r, 2000))]);
+    // Drain ALL pending child target attachment handshakes until stable (or record `instrumentation` on deadline)
+    for (const router of childRouters) {
+      await router.drainAttachments(2000);
     }
 
     // Flush any pending CDP requests that never finished (e.g. hanging EventSource / WebSocket)
