@@ -208,7 +208,8 @@ describe('AirProof 18-case Adversarial Oracle & Hardening Regressions (isolated 
       assert.equal(validateEvidence(ev).valid, true);
       assert.equal(ev.verdict, 'FAIL');
       const extObs = ev.runtimeObservations.filter((r) => r.scope === 'external');
-      assert.ok(extObs.length >= 2, 'must observe both page-originated fetches');
+      const pageEndpoints = new Set(extObs.filter((r) => r.source === 'page' && r.endpoint).map((r) => r.endpoint));
+      assert.ok(pageEndpoints.size >= 2, 'must observe both distinct page-originated endpoints with source="page"');
       assert.equal(
         extObs.some((r) => r.source === 'dedicated'),
         false,

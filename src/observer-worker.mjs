@@ -372,12 +372,12 @@ async function main() {
 
   const rawEvents = [];
   const cdpRequests = new Map();
-  const mainDocRequestUrls = new Set();
-  const childWorkerUrls = new Set();
-  const childUnmatchedFailures = [];
+  const networkIdMeta = new Map(); // exact Chromium CDP networkId -> { url, kind, step }
+  const childFailedByReqId = new Map(); // exact Chromium CDP requestId -> { sourceType, blockedReason }
   const routeAbortedUrls = new Set();
   const cspBlockedUrls = new Set();
   const hookNonce = crypto.randomBytes(16).toString('hex');
+  const pendingAttachments = new Set();
 
   const recordRaw = (ev) => {
     if (rawEvents.length >= MAX_RAW_EVENTS) {
@@ -625,6 +625,52 @@ async function main() {
       });
     }
 
+    const emitMatchedChildFailure = (reqId, meta, failInfo) => {
+      let outcome = 'browserFailed';
+      if (failInfo.blockedReason === 'csp' || cspBlockedUrls.has(meta.url)) {
+        outcome = 'cspBlocked';
+      } else if (routeAbortedUrls.has(meta.url)) {
+        outcome = 'harnessAborted';
+      }
+      recordRaw({
+        step: meta.step,
+        url: meta.url,
+        kind: meta.kind,
+        source: failInfo.sourceType,
+        evidence: 'cdp',
+        outcome,
+        hasHeaders: true,
+        hasBody: false,
+      });
+    };
+
+    // Browser-level Fetch observation records exact Chromium `networkId -> { url, kind, step }`
+    // so child-worker CDP `Network.loadingFailed(requestId)` correlates 1-to-1 by exact requestId
+    // in either arrival order with zero heuristic guessing across targets or steps.
+    let browserCdp = null;
+    try {
+      browserCdp = await browser.newBrowserCDPSession();
+      browserCdp.on('Fetch.requestPaused', (ev) => {
+        if (ev.networkId && ev.request?.url) {
+          const meta = {
+            url: ev.request.url,
+            kind: mapResourceTypeToKind(ev.resourceType, ev.request.url),
+            step: currentStep,
+          };
+          networkIdMeta.set(ev.networkId, meta);
+          if (childFailedByReqId.has(ev.networkId)) {
+            const failInfo = childFailedByReqId.get(ev.networkId);
+            childFailedByReqId.delete(ev.networkId);
+            emitMatchedChildFailure(ev.networkId, meta, failInfo);
+          }
+        }
+        browserCdp.send('Fetch.continueRequest', { requestId: ev.requestId }).catch(() => {});
+      });
+      await browserCdp.send('Fetch.enable', { patterns: [{ urlPattern: '*' }] });
+    } catch {
+      limits.add('instrumentation');
+    }
+
     // Layer C: CDP Network + Recursive Target/Worker/Popup Instrumentation
     let nextCdpId = 1;
     const wiredPages = new WeakSet();
@@ -674,8 +720,6 @@ async function main() {
             }
           }
           const urlStr = params.request?.url || '';
-          if (sourceType === 'page' && urlStr) mainDocRequestUrls.add(urlStr);
-          if (sourceType === 'dedicated' && urlStr) childWorkerUrls.add(urlStr);
           cdpRequests.set(key, {
             step: currentStep,
             url: urlStr,
@@ -718,15 +762,14 @@ async function main() {
             rec.outcome = outcome;
             rec.emitted = true;
             recordRaw({ ...rec, evidence: 'cdp' });
-          } else if (!rec && sourceType === 'dedicated') {
-            // Dedicated worker emitted Network.loadingFailed after Playwright raced past
-            // Network.requestWillBeSent; retain genuine child-session failure marker for
-            // post-dwell reconciliation against route-intercepted non-document requests.
-            childUnmatchedFailures.push({
-              step: currentStep,
-              source: sourceType,
-              blockedReason: params.blockedReason || '',
-            });
+          } else if (!rec && params.requestId) {
+            // Exact 1-to-1 Chromium requestId === networkId correlation (bidirectional arrival order)
+            const failInfo = { sourceType, blockedReason: params.blockedReason || '' };
+            if (networkIdMeta.has(params.requestId)) {
+              emitMatchedChildFailure(params.requestId, networkIdMeta.get(params.requestId), failInfo);
+            } else {
+              childFailedByReqId.set(params.requestId, failInfo);
+            }
           }
         }
       };
@@ -776,24 +819,8 @@ async function main() {
             });
         });
 
-      cdp.on('Target.receivedMessageFromTarget', (ev) => {
-        const sourceType = childSessions.get(ev.sessionId) || 'unknown';
-        try {
-          const msg = JSON.parse(ev.message);
-          if (msg.id !== undefined) {
-            const cb = pendingChildReplies.get(`${ev.sessionId}:${msg.id}`);
-            if (cb) cb(msg);
-          }
-          if (msg.method && msg.method.startsWith('Network.')) {
-            handleNetworkEvent(`child:${ev.sessionId}`, sourceType, msg.method, msg.params || {});
-          }
-        } catch {
-          limits.add('instrumentation');
-        }
-      });
-
-      cdp.on('Target.attachedToTarget', async (ev) => {
-        const tType = ev.targetInfo?.type || '';
+      const attachChildSession = (sessionId, targetInfo, waitingForDebugger) => {
+        const tType = targetInfo?.type || '';
         const sourceType =
           tType === 'worker'
             ? 'dedicated'
@@ -804,27 +831,52 @@ async function main() {
                 : tType === 'iframe'
                   ? 'frame'
                   : 'unknown';
-        childSessions.set(ev.sessionId, sourceType);
-        try {
-          await sendToChildAndWait(ev.sessionId, 'Network.enable');
-          if (ev.waitingForDebugger) {
-            await sendToChildAndWait(ev.sessionId, 'Runtime.runIfWaitingForDebugger');
-          }
-          // Enable recursive auto-attach where supported; ignore only CDP -32601 (MethodNotFound on leaf workers)
+        childSessions.set(sessionId, sourceType);
+        const task = (async () => {
           try {
-            await sendToChildAndWait(ev.sessionId, 'Target.setAutoAttach', {
-              autoAttach: true,
-              waitForDebuggerOnStart: true,
-              flatten: false,
-            });
-          } catch (subErr) {
-            if (subErr?.code !== -32601) {
-              limits.add('instrumentation');
+            await sendToChildAndWait(sessionId, 'Network.enable');
+            if (waitingForDebugger) {
+              await sendToChildAndWait(sessionId, 'Runtime.runIfWaitingForDebugger');
             }
+            try {
+              await sendToChildAndWait(sessionId, 'Target.setAutoAttach', {
+                autoAttach: true,
+                waitForDebuggerOnStart: true,
+                flatten: false,
+              });
+            } catch (subErr) {
+              if (subErr?.code !== -32601) {
+                limits.add('instrumentation');
+              }
+            }
+          } catch {
+            limits.add('instrumentation');
+          }
+        })();
+        pendingAttachments.add(task);
+        task.finally(() => pendingAttachments.delete(task));
+      };
+
+      cdp.on('Target.receivedMessageFromTarget', (ev) => {
+        const sourceType = childSessions.get(ev.sessionId) || 'unknown';
+        try {
+          const msg = JSON.parse(ev.message);
+          if (msg.id !== undefined) {
+            const cb = pendingChildReplies.get(`${ev.sessionId}:${msg.id}`);
+            if (cb) cb(msg);
+          }
+          if (msg.method === 'Target.attachedToTarget' && msg.params?.sessionId) {
+            attachChildSession(msg.params.sessionId, msg.params.targetInfo, msg.params.waitingForDebugger);
+          } else if (msg.method && msg.method.startsWith('Network.')) {
+            handleNetworkEvent(`child:${ev.sessionId}`, sourceType, msg.method, msg.params || {});
           }
         } catch {
           limits.add('instrumentation');
         }
+      });
+
+      cdp.on('Target.attachedToTarget', (ev) => {
+        attachChildSession(ev.sessionId, ev.targetInfo, ev.waitingForDebugger);
       });
 
       try {
@@ -1012,6 +1064,11 @@ async function main() {
       await page.waitForTimeout(effectiveDwell).catch(() => {});
     }
 
+    // Wait for any in-flight child target attachment handshakes before finalizing evidence
+    if (pendingAttachments.size > 0) {
+      await Promise.race([Promise.allSettled([...pendingAttachments]), new Promise((r) => setTimeout(r, 2000))]);
+    }
+
     // Flush any pending CDP requests that never finished (e.g. hanging EventSource / WebSocket)
     for (const rec of cdpRequests.values()) {
       if (!rec.emitted) {
@@ -1020,26 +1077,7 @@ async function main() {
       }
     }
 
-    // Post-dwell genuine child-session correlation: ONLY when a child worker CDP session
-    // genuinely emitted Network.loadingFailed AND a route-intercepted external request never
-    // appeared in the main document's CDP Network.requestWillBeSent set, attach a dedicated CDP record.
-    if (childUnmatchedFailures.length > 0) {
-      const nonDocRouteEvents = rawEvents.filter(
-        (e) => e.evidence === 'route' && e.url && !mainDocRequestUrls.has(e.url) && !childWorkerUrls.has(e.url)
-      );
-      for (const ev of nonDocRouteEvents) {
-        recordRaw({
-          step: ev.step,
-          url: ev.url,
-          kind: ev.kind,
-          source: 'dedicated',
-          evidence: 'cdp',
-          outcome: ev.outcome,
-          hasHeaders: ev.hasHeaders,
-          hasBody: ev.hasBody,
-        });
-      }
-    }
+    if (browserCdp) await browserCdp.detach().catch(() => {});
 
     await context.close().catch(() => {});
     await browser.close().catch(() => {});
