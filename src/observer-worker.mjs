@@ -24,7 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { parseHeadersFile, resolveHeadersForPath } from './headers.mjs';
-import { createChildCdpRouter } from './cdp-router.mjs';
+import { createChildCdpRouter, drainAllRouters } from './cdp-router.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -379,6 +379,7 @@ async function main() {
   const cspBlockedUrls = new Set();
   const hookNonce = crypto.randomBytes(16).toString('hex');
   const childRouters = [];
+  const pendingPageInits = new Set();
 
   const recordRaw = (ev) => {
     if (rawEvents.length >= MAX_RAW_EVENTS) {
@@ -801,11 +802,13 @@ async function main() {
     const page = await context.newPage();
     await wirePage(page, 'main');
 
-    // Wire any subsequent popups (`window.open`) automatically without double-wiring `page`!
+    // Wire any subsequent popups (`window.open`) automatically and track init until drained!
     context.on('page', (popup) => {
-      wirePage(popup, `popup-${nextCdpId++}`).catch(() => {
+      const p = wirePage(popup, `popup-${nextCdpId++}`).catch(() => {
         limits.add('instrumentation');
       });
+      pendingPageInits.add(p);
+      p.finally(() => pendingPageInits.delete(p));
     });
 
     // Context-wide requestfailed captures worker and popup failures too
@@ -971,10 +974,8 @@ async function main() {
       await page.waitForTimeout(effectiveDwell).catch(() => {});
     }
 
-    // Drain ALL pending child target attachment handshakes until stable (or record `instrumentation` on deadline)
-    for (const router of childRouters) {
-      await router.drainAttachments(2000);
-    }
+    // Drain ALL page/popup CDP routers AND pending popup initializations together under one shared deadline
+    await drainAllRouters(childRouters, pendingPageInits, 2000, (lim) => limits.add(lim));
 
     // Flush any pending CDP requests that never finished (e.g. hanging EventSource / WebSocket)
     for (const rec of cdpRequests.values()) {

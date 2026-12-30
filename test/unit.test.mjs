@@ -14,7 +14,7 @@ import {
 import { snapshotArtifact, computeRootDigest } from '../src/manifest.mjs';
 import { RedactionLedger } from '../src/redaction.mjs';
 import { parseHeadersFile, resolveHeadersForPath } from '../src/headers.mjs';
-import { createChildCdpRouter } from '../src/cdp-router.mjs';
+import { createChildCdpRouter, drainAllRouters } from '../src/cdp-router.mjs';
 
 describe('AirProof core invariants & red-team regressions (unit)', () => {
   it('computes deterministic binary root SHA-256 and rejects symlinks & intermediate dir symlinks', () => {
@@ -324,5 +324,41 @@ describe('AirProof core invariants & red-team regressions (unit)', () => {
     const ok = await router.drainAttachments(80);
     assert.equal(ok, false);
     assert.ok(limits.includes('instrumentation'));
+  });
+
+  it('drainAllRouters drains cross-page/popup attachments added to router A while router B settles', async () => {
+    const limits = [];
+    let lateAttachedSettled = false;
+
+    const routerA = createChildCdpRouter({
+      sendRoot: async (method, params) => {
+        const inner = JSON.parse(params.message);
+        await new Promise((r) => setTimeout(r, 25));
+        routerA.handleReceivedMessage([], params.sessionId, JSON.stringify({ id: inner.id, result: {} }));
+        if (inner.method === 'Target.setAutoAttach') lateAttachedSettled = true;
+      },
+      onNetworkEvent: () => {},
+      onLimit: (l) => limits.push(l),
+    });
+
+    const routerB = createChildCdpRouter({
+      sendRoot: async (method, params) => {
+        const inner = JSON.parse(params.message);
+        await new Promise((r) => setTimeout(r, 20));
+        // While routerB is draining, routerA receives a new attachment!
+        if (inner.method === 'Network.enable') {
+          routerA.attachTarget([], 'late-worker-on-A', { type: 'worker' }, false);
+        }
+        routerB.handleReceivedMessage([], params.sessionId, JSON.stringify({ id: inner.id, result: {} }));
+      },
+      onNetworkEvent: () => {},
+      onLimit: (l) => limits.push(l),
+    });
+
+    routerB.attachTarget([], 'worker-on-B', { type: 'worker' }, false);
+    const drained = await drainAllRouters([routerA, routerB], new Set(), 1500, (l) => limits.push(l));
+    assert.equal(drained, true);
+    assert.equal(lateAttachedSettled, true);
+    assert.equal(limits.length, 0);
   });
 });

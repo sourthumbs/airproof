@@ -177,3 +177,35 @@ export function createChildCdpRouter({
     sendAlongPath,
   };
 }
+
+/**
+ * Drain ALL active page/popup CDP routers AND any in-flight popup `wirePage()` initializations
+ * together under ONE shared deadline until every set is simultaneously empty.
+ * Records `instrumentation` if the shared deadline expires with work still pending.
+ */
+export async function drainAllRouters(routers, pendingPageInits, deadlineMs = 2000, onLimit = () => {}) {
+  const deadline = Date.now() + deadlineMs;
+  const collectPending = () => {
+    const all = [...pendingPageInits];
+    for (const r of routers) {
+      for (const p of r.pendingAttachments) all.push(p);
+    }
+    return all;
+  };
+
+  while (true) {
+    const pending = collectPending();
+    if (pending.length === 0) return true;
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      onLimit('instrumentation');
+      return false;
+    }
+    await Promise.race([Promise.allSettled(pending), new Promise((r) => setTimeout(r, remaining))]);
+    await Promise.resolve();
+    if (Date.now() >= deadline && collectPending().length > 0) {
+      onLimit('instrumentation');
+      return false;
+    }
+  }
+}
