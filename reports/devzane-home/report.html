@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AirProof evidence</title>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-LmAHL4VCH8biMmJ9lmWte3HxRrVAa0rG+ttyJ52Ddts='; base-uri 'none'; form-action 'none'">
+  <style>
+    :root { --paper:#f8f9f4; --ink:#102923; --muted:#435953; --rule:#d1d9ce; --surface:#ffffff; --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    * { box-sizing:border-box; }
+    html { background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.5; }
+    body { margin:0; padding:24px 16px 48px; }
+    .wrap { max-width:920px; margin:0 auto; }
+    .banner { background:#eaf5ee; border:2px solid #13684f; border-radius:10px; padding:18px 20px; margin-bottom:20px; }
+    .verdict-row { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .verdict { font-family:var(--mono); font-size:1.75rem; font-weight:800; color:#13684f; margin:0; letter-spacing:-0.02em; }
+    .schema-tag { font-family:var(--mono); font-size:0.8rem; color:var(--muted); }
+    .exit-meaning { margin:8px 0 6px; font-weight:600; }
+    .claim { margin:0; color:var(--muted); font-size:0.94rem; }
+    .notice { background:#fff6e5; border-left:4px solid #b45d17; padding:10px 14px; margin:12px 0 0; }
+    section { background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+    h2 { margin:0 0 10px; font-size:1.05rem; letter-spacing:-0.01em; }
+    dl { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; margin:0; font-size:0.92rem; }
+    dt { color:var(--muted); font-weight:600; }
+    dd { margin:0; word-break:break-all; }
+    code { font-family:var(--mono); font-size:0.84em; background:#f0f3ec; padding:1px 5px; border-radius:4px; }
+    .hash { word-break:break-all; font-size:0.78em; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+    caption { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+    th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--rule); vertical-align:top; }
+    th { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); }
+    .empty { margin:0; color:var(--muted); font-size:0.92rem; }
+    ul { margin:6px 0 0; padding-left:20px; font-size:0.9rem; }
+    li { margin-bottom:5px; }
+    pre { margin:6px 0 0; padding:10px 12px; background:#f0f3ec; border-radius:6px; overflow-x:auto; font-family:var(--mono); font-size:0.84rem; }
+    footer { margin-top:20px; font-size:0.82rem; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="banner">
+      <div class="verdict-row">
+        <h1 class="verdict">PASS</h1>
+        <span class="schema-tag">airproof-evidence.v1 &middot; mode: audit &middot; exit 0</span>
+      </div>
+      <p class="exit-meaning">Exit 0 — Required scenarios completed with no prohibited external network activity observed within reported coverage.</p>
+      <p class="claim">No external network access was permitted during this isolated observation. No external activity was detected within the reported coverage.</p>
+      
+    </header>
+
+    <main>
+      <section>
+        <h2>Artifact &amp; Scenario</h2>
+        <dl>
+          <dt>Artifact SHA-256</dt><dd><code class="hash">740bb0bfda71842a214f79639c286d7d639eb4b043a17d09ae76593e6086bec6</code></dd>
+          <dt>Snapshot size</dt><dd>17138 bytes across 7 file(s) &middot; complete: <code>true</code></dd>
+          <dt>Scenario</dt><dd>passed (4/4 steps, reason: none) &middot; sha256 <code class="hash">305ea43bc774a3b81db5e4e6cbe2a693f3b1fc21731485598331a1020ca1be08</code></dd>
+          <dt>Environment</dt><dd>Node <code>26.15.1</code> &middot; Playwright <code>1.66.1</code> &middot; Chromium <code>159.0.8154.112</code> &middot; Isolation: <code>verified</code> &middot; Headers: <code>replayed</code></dd>
+          <dt>Reconciliation</dt><dd><code>both: 3</code> &middot; <code>staticOnly: 21</code> &middot; <code>runtimeOnly: 3</code></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>Attempted External Contacts, Active Findings &amp; Boundaries (0)</h2>
+        <p class="empty">None observed within reported coverage.</p>
+      </section>
+
+      <section>
+        <h2>Passive Disclosures Without Contact (19)</h2>
+        <div class="table-wrap"><table><caption>Passive disclosures that made no outbound contact</caption><thead><tr><th scope="col">Location</th><th scope="col">Kind</th><th scope="col">Scope</th><th scope="col">Endpoint ID</th></tr></thead><tbody><tr><td><code>f4</code> @ 715</td><td><code>metadata</code></td><td><code>external</code></td><td><code>u1</code></td></tr><tr><td><code>f4</code> @ 867</td><td><code>metadata</code></td><td><code>external</code></td><td><code>u1</code></td></tr><tr><td><code>f4</code> @ 1502</td><td><code>navigation</code></td><td><code>inert</code></td><td><code>inert</code></td></tr><tr><td><code>f4</code> @ 1772</td><td><code>navigation</code></td><td><code>inert</code></td><td><code>inert</code></td></tr><tr><td><code>f4</code> @ 1813</td><td><code>navigation</code></td><td><code>inert</code></td><td><code>inert</code></td></tr><tr><td><code>f4</code> @ 1852</td><td><code>navigation</code></td><td><code>inert</code></td><td><code>inert</code></td></tr><tr><td><code>f4</code> @ 2345</td><td><code>navigation</code></td><td><code>external</code></td><td><code>u7</code></td></tr><tr><td><code>f4</code> @ 3023</td><td><code>navigation</code></td><td><code>external</code></td><td><code>u7</code></td></tr><tr><td><code>f4</code> @ 3130</td><td><code>navigation</code></td><td><code>external</code></td><td><code>u7</code></td></tr><tr><td><code>f4</code> @ 3358</td><td><code>navigation</code></td><td><code>external</code></td><td><code>u8</code></td></tr><tr><td><code>f4</code> @ 3699</td><td><code>navigation</code></td><td><code>external</code></td><td><code>u8</code></td></tr><tr><td><code>f4</code> @ 4066</td><td><code>navigation</code></td><td><code>external</code></td><td><code>u8</code></td></tr><tr><td><code>f4</code> @ 4169</td><td><code>navigation</code></td><td><code>external</code></td><td><code>u8</code></td></tr><tr><td><code>f4</code> @ 4795</td><td><code>navigation</code></td><td><code>inert</code></td><td><code>inert</code></td></tr><tr><td><code>f4</code> @ 5027</td><td><code>navigation</code></td><td><code>external</code></td><td><code>u9</code></td></tr><tr><td><code>f4</code> @ 5242</td><td><code>navigation</code></td><td><code>external</code></td><td><code>u10</code></td></tr><tr><td><code>f4</code> @ 5453</td><td><code>navigation</code></td><td><code>external</code></td><td><code>u11</code></td></tr><tr><td><code>f4</code> @ 5746</td><td><code>navigation</code></td><td><code>external</code></td><td><code>u12</code></td></tr><tr><td><code>f4</code> @ 5820</td><td><code>navigation</code></td><td><code>inert</code></td><td><code>inert</code></td></tr></tbody></table></div>
+      </section>
+
+      <section>
+        <h2>Coverage Boundaries &amp; Active Limits</h2>
+        <ul>
+          <li><code>INCONCLUSIVE</code> (exit 2) is never a pass. Static findings alone do not prove execution; blocked external attempts remain failures.</li>
+          <li>Chromium instrumentation has inherent coverage boundaries for browser-internal or non-HTTP channels; Linux network namespace isolation prevents egress when <code>isolation: verified</code>.</li>
+          <li><code>bounded</code> &mdash; Coverage is bounded to the snapshotted entry artifact, exercised scenario steps, and Chromium instrumentation boundaries (no login crawl, no native Electron IPC, dynamic sinks observed only if reached).</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Redaction &amp; Reproducibility</h2>
+        <dl>
+          <dt>Secrets / fields redacted</dt><dd><strong>40</strong> (fragment: 4 &middot; host: 13 &middot; path: 15 &middot; headers: 5 &middot; scenario: 3) &mdash; raw credentials, queries, fragments, hostnames, headers, bodies, and host paths are omitted.</dd>
+          <dt>Reproduce locally</dt><dd><pre>airproof audit &lt;target-path&gt; --scenario &lt;scenario.json&gt;</pre></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>Snapshotted Files (7)</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>Snapshotted artifact files and SHA-256 digests</caption>
+            <thead><tr><th scope="col">File ID</th><th scope="col">Bytes</th><th scope="col">Content SHA-256</th><th scope="col">Path SHA-256</th></tr></thead>
+            <tbody><tr><td><code>f1</code></td><td>1526 B</td><td><code class="hash">de624476a3ea5256569ebf9f47319d9550f194d9fb284175e324244737196b9a</code></td><td><code class="hash">36d2e18f82e5a1b5840515b6b51620fa614e3863b5767a9f5c7634843216e7d3</code></td></tr><tr><td><code>f2</code></td><td>2294 B</td><td><code class="hash">d3465eac089fee7b537c125a853a15de0c9d5812e41f8a2c1f5f133888f42098</code></td><td><code class="hash">5d5c37985da04ceaa1333db1e388ce62c7fb615fe5a88e0d8c408e3ce7d570ed</code></td></tr><tr><td><code>f3</code></td><td>238 B</td><td><code class="hash">9ed52a9c454588a8b066dbba26c50bc5e223d6c31a0ac3e161cebf4b3855b33e</code></td><td><code class="hash">41447798d3485885d856f6cbcf1a832c0f6d807080938b9f3967a03d877d3df4</code></td></tr><tr><td><code>f4</code> (entry)</td><td>5975 B</td><td><code class="hash">dbae27b58f559563640b6e0c9102f60a2b66bd4c2c1ae21307dde5edb244f824</code></td><td><code class="hash">0eb547304658805aad788d320f10bf1f292797b5e6d745a3bf617584da017051</code></td></tr><tr><td><code>f5</code></td><td>1248 B</td><td><code class="hash">33c85b478f6c44e167f35723f3f87292e3431e0a0bafb82927d404647a28681f</code></td><td><code class="hash">f43a9e2f7da89777ca234fc2f236252b27a44652586c9514b243e81bf1b19114</code></td></tr><tr><td><code>f6</code></td><td>296 B</td><td><code class="hash">652bd4ec010567800b3c18a26ad02d2bf2cb9f58c8a3d646f90f0725cdd3e6f7</code></td><td><code class="hash">bf056a3ec436f605c2d9af06c55c5dfd0dd4bc182fc8ec4577def099cb97473d</code></td></tr><tr><td><code>f7</code></td><td>5561 B</td><td><code class="hash">8efcfb9bf75bff570d9ead7da3a5fff81539562375582b08d9a28d879be33621</code></td><td><code class="hash">b78be019f1dc6d57753ea900c3805b114cd53ab7c0db836cc081836df1b99b7a</code></td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Generated offline by AirProof &middot; Zero scripts &middot; Zero external requests</span>
+      <span>Reconciliation links: 27</span>
+    </footer>
+  </div>
+</body>
+</html>

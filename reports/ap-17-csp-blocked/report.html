@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AirProof evidence</title>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-pgff5q8VZiqt/MDRkmHxsS8MW+7gigP9Z7lOE+AkxvM='; base-uri 'none'; form-action 'none'">
+  <style>
+    :root { --paper:#f8f9f4; --ink:#102923; --muted:#435953; --rule:#d1d9ce; --surface:#ffffff; --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    * { box-sizing:border-box; }
+    html { background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.5; }
+    body { margin:0; padding:24px 16px 48px; }
+    .wrap { max-width:920px; margin:0 auto; }
+    .banner { background:#fdeeee; border:2px solid #9c2222; border-radius:10px; padding:18px 20px; margin-bottom:20px; }
+    .verdict-row { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .verdict { font-family:var(--mono); font-size:1.75rem; font-weight:800; color:#9c2222; margin:0; letter-spacing:-0.02em; }
+    .schema-tag { font-family:var(--mono); font-size:0.8rem; color:var(--muted); }
+    .exit-meaning { margin:8px 0 6px; font-weight:600; }
+    .claim { margin:0; color:var(--muted); font-size:0.94rem; }
+    .notice { background:#fff6e5; border-left:4px solid #b45d17; padding:10px 14px; margin:12px 0 0; }
+    section { background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:16px 18px; margin-bottom:16px; }
+    h2 { margin:0 0 10px; font-size:1.05rem; letter-spacing:-0.01em; }
+    dl { display:grid; grid-template-columns:max-content 1fr; gap:6px 16px; margin:0; font-size:0.92rem; }
+    dt { color:var(--muted); font-weight:600; }
+    dd { margin:0; word-break:break-all; }
+    code { font-family:var(--mono); font-size:0.84em; background:#f0f3ec; padding:1px 5px; border-radius:4px; }
+    .hash { word-break:break-all; font-size:0.78em; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+    caption { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+    th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--rule); vertical-align:top; }
+    th { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); }
+    .empty { margin:0; color:var(--muted); font-size:0.92rem; }
+    ul { margin:6px 0 0; padding-left:20px; font-size:0.9rem; }
+    li { margin-bottom:5px; }
+    pre { margin:6px 0 0; padding:10px 12px; background:#f0f3ec; border-radius:6px; overflow-x:auto; font-family:var(--mono); font-size:0.84rem; }
+    footer { margin-top:20px; font-size:0.82rem; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="banner">
+      <div class="verdict-row">
+        <h1 class="verdict">FAIL</h1>
+        <span class="schema-tag">airproof-evidence.v1 &middot; mode: audit &middot; exit 1</span>
+      </div>
+      <p class="exit-meaning">Exit 1 — Prohibited external network dependency or contact attempt was detected (including attempts blocked by CSP or harness).</p>
+      <p class="claim">No external network access was permitted during this isolated observation.</p>
+      
+    </header>
+
+    <main>
+      <section>
+        <h2>Artifact &amp; Scenario</h2>
+        <dl>
+          <dt>Artifact SHA-256</dt><dd><code class="hash">b4c59ff949fe31d62354101a662d8641037713f103bc3e9a6b171e10ddbac546</code></dd>
+          <dt>Snapshot size</dt><dd>306 bytes across 1 file(s) &middot; complete: <code>true</code></dd>
+          <dt>Scenario</dt><dd>passed (1/1 steps, reason: none)</dd>
+          <dt>Environment</dt><dd>Node <code>26.15.1</code> &middot; Playwright <code>1.66.1</code> &middot; Chromium <code>159.0.8154.112</code> &middot; Isolation: <code>verified</code> &middot; Headers: <code>absent</code></dd>
+          <dt>Reconciliation</dt><dd><code>both: 1</code> &middot; <code>staticOnly: 0</code> &middot; <code>runtimeOnly: 1</code></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>Attempted External Contacts, Active Findings &amp; Boundaries (2)</h2>
+        <div class="table-wrap"><table><caption>Attempted external contacts, active static findings, and unresolved or boundary observations</caption><thead><tr><th scope="col">Layer</th><th scope="col">Kind</th><th scope="col">Endpoint ID</th><th scope="col">Source / Location</th><th scope="col">Outcome / Policy</th></tr></thead><tbody><tr><td>runtime</td><td><code>connect</code></td><td><code>u1</code></td><td>page / csp</td><td><strong>cspBlocked</strong> (step 0)</td></tr><tr><td>static</td><td><code>connect</code></td><td><code>u1</code></td><td>f1 @ byte 229</td><td><strong>active</strong></td></tr></tbody></table></div>
+      </section>
+
+      <section>
+        <h2>Passive Disclosures Without Contact (0)</h2>
+        <p class="empty">No passive external or inert disclosures recorded.</p>
+      </section>
+
+      <section>
+        <h2>Coverage Boundaries &amp; Active Limits</h2>
+        <ul>
+          <li><code>INCONCLUSIVE</code> (exit 2) is never a pass. Static findings alone do not prove execution; blocked external attempts remain failures.</li>
+          <li>Chromium instrumentation has inherent coverage boundaries for browser-internal or non-HTTP channels; Linux network namespace isolation prevents egress when <code>isolation: verified</code>.</li>
+          <li><code>bounded</code> &mdash; Coverage is bounded to the snapshotted entry artifact, exercised scenario steps, and Chromium instrumentation boundaries (no login crawl, no native Electron IPC, dynamic sinks observed only if reached).</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Redaction &amp; Reproducibility</h2>
+        <dl>
+          <dt>Secrets / fields redacted</dt><dd><strong>6</strong> (host: 2 &middot; path: 3 &middot; headers: 1) &mdash; raw credentials, queries, fragments, hostnames, headers, bodies, and host paths are omitted.</dd>
+          <dt>Reproduce locally</dt><dd><pre>airproof audit &lt;target-path&gt;</pre></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>Snapshotted Files (1)</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>Snapshotted artifact files and SHA-256 digests</caption>
+            <thead><tr><th scope="col">File ID</th><th scope="col">Bytes</th><th scope="col">Content SHA-256</th><th scope="col">Path SHA-256</th></tr></thead>
+            <tbody><tr><td><code>f1</code> (entry)</td><td>306 B</td><td><code class="hash">01b80e5209c72e8812ed515f4954a9c003555a53587312bff7e444e4b758ad72</code></td><td><code class="hash">0eb547304658805aad788d320f10bf1f292797b5e6d745a3bf617584da017051</code></td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Generated offline by AirProof &middot; Zero scripts &middot; Zero external requests</span>
+      <span>Reconciliation links: 2</span>
+    </footer>
+  </div>
+</body>
+</html>

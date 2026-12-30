@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>CSP Blocked</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'none'">
+</head><body>
+<script>fetch("https://tracker.example/csp").catch(() => {});</script>
+</body></html>

@@ -1,0 +1,92 @@
+{
+  "schema": "airproof-evidence.v1",
+  "mode": "audit",
+  "verdict": "FAIL",
+  "exitCode": 1,
+  "environment": {
+    "node": "26.15.1",
+    "playwright": "1.66.1",
+    "chromium": "159.0.8154.112",
+    "isolation": "verified",
+    "headers": "absent"
+  },
+  "artifact": {
+    "complete": true,
+    "sha256": "b4c59ff949fe31d62354101a662d8641037713f103bc3e9a6b171e10ddbac546",
+    "entry": "f1",
+    "files": [
+      {
+        "id": "f1",
+        "pathSha256": "0eb547304658805aad788d320f10bf1f292797b5e6d745a3bf617584da017051",
+        "bytes": 306,
+        "sha256": "01b80e5209c72e8812ed515f4954a9c003555a53587312bff7e444e4b758ad72"
+      }
+    ]
+  },
+  "staticFindings": [
+    {
+      "file": "f1",
+      "offset": 229,
+      "kind": "connect",
+      "scope": "external",
+      "endpoint": "u1",
+      "policy": "active"
+    }
+  ],
+  "runtimeObservations": [
+    {
+      "step": 0,
+      "kind": "navigation",
+      "scope": "self",
+      "endpoint": "u2",
+      "source": "page",
+      "evidence": "cdp",
+      "outcome": "completed"
+    },
+    {
+      "step": 0,
+      "kind": "connect",
+      "scope": "external",
+      "endpoint": "u1",
+      "source": "page",
+      "evidence": "csp",
+      "outcome": "cspBlocked"
+    }
+  ],
+  "reconciliation": [
+    {
+      "finding": 0,
+      "observation": 1,
+      "relation": "both"
+    },
+    {
+      "finding": null,
+      "observation": 0,
+      "relation": "runtimeOnly"
+    }
+  ],
+  "limits": [
+    "bounded"
+  ],
+  "redactions": [
+    {
+      "field": "host",
+      "count": 2
+    },
+    {
+      "field": "path",
+      "count": 3
+    },
+    {
+      "field": "headers",
+      "count": 1
+    }
+  ],
+  "scenarioResult": {
+    "sha256": null,
+    "status": "passed",
+    "planned": 1,
+    "completed": 1,
+    "reason": "none"
+  }
+}

@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Blob Worker</title></head><body>
+<script>
+const src = 'fetch("https://tracker.example/w").catch(() => {})';
+const w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+w.postMessage(1);
+</script>
+</body></html>

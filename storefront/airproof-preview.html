@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AirProof — Offline release network-isolation verifier ($49 once)</title>
+  <meta name="description" content="Fail the release when a local-first web app tries to leave the machine, including attempts CSP already blocked, and emit a one-page offline evidence report.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <style>
+    :root { --paper:#f8f9f4; --ink:#102923; --muted:#435953; --subtle:#5c736b; --green:#13684f; --rule:#d1d9ce; --surface:#fff; --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+    * { box-sizing:border-box; }
+    html { background:var(--paper); color:var(--ink); font-family:var(--sans); font-size:106.25%; line-height:1.55; }
+    body { margin:0; padding:0 20px; }
+    .wrap { max-width:740px; margin:0 auto; padding:28px 0 56px; }
+    header { display:flex; justify-content:space-between; align-items:center; padding-bottom:18px; border-bottom:1px solid var(--rule); font-family:var(--mono); font-size:0.95rem; font-weight:700; }
+    .hero { padding:44px 0 32px; border-bottom:1px solid var(--rule); }
+    h1 { margin:0 0 14px; font-size:clamp(1.85rem,4.5vw,2.4rem); line-height:1.15; letter-spacing:-0.03em; }
+    .lead { margin:0 0 20px; color:var(--muted); font-size:1.05rem; }
+    .price-pill { display:inline-block; font-family:var(--mono); font-size:0.92rem; font-weight:700; color:var(--green); margin-bottom:12px; }
+    section { padding:28px 0; border-bottom:1px solid var(--rule); }
+    h2 { margin:0 0 10px; font-size:1.2rem; letter-spacing:-0.02em; }
+    p { margin:0 0 12px; color:var(--muted); }
+    pre { margin:12px 0; padding:14px 16px; background:#102923; color:#eaf5ee; border-radius:8px; overflow-x:auto; font-family:var(--mono); font-size:0.84rem; line-height:1.5; }
+    table { width:100%; border-collapse:collapse; font-size:0.9rem; margin-top:10px; }
+    th, td { text-align:left; padding:8px; border-bottom:1px solid var(--rule); }
+    th { font-size:0.78rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--subtle); }
+    .pass { color:var(--green); font-family:var(--mono); font-weight:700; }
+    .fail { color:#9c2222; font-family:var(--mono); font-weight:700; }
+    .inc { color:#8a5200; font-family:var(--mono); font-weight:700; }
+    .note { font-family:var(--mono); font-size:0.82rem; color:var(--subtle); }
+    footer { padding-top:22px; font-size:0.84rem; color:var(--subtle); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span>airproof &middot; devzane.ai</span>
+      <span>$49 once</span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="price-pill">Staged Product Preview &middot; Ready for Dual-Rail Checkout</div>
+        <h1>Fail the release when a local-first app tries to leave the machine.</h1>
+        <p class="lead">Inspect a local HTML release, run it inside an OS-isolated Linux network namespace with Chromium, catch every outbound attempt (including calls CSP already blocked), and generate a one-page offline evidence report your buyers can verify themselves.</p>
+        <pre>airproof audit ./dist/satsledger-offline.html --out ./report
+# AIRPROOF PASS (exit 0) | isolation=verified | sha256=6cb456c3...
+
+airproof audit ./dist/accidental-google-font.html --out ./report
+# AIRPROOF FAIL (exit 1) | 1 external resource aborted in netns</pre>
+      </section>
+
+      <section>
+        <h2>Why a regex grep isn&rsquo;t enough</h2>
+        <p>Naive scanners false-fail on SVG namespaces (<code>xmlns="http://www.w3.org/2000/svg"</code>), miss <code>atob()</code>-assembled URLs, ignore <code>navigator.sendBeacon</code>, WebSockets, Blob workers, CSS <code>@font-face</code>, and 302 redirects &mdash; and falsely pass apps whose <code>fetch()</code> was blocked by CSP.</p>
+        <p>AirProof ships with the full <strong>18-case adversarial oracle</strong> (<code>AP-01</code> through <code>AP-18</code>) so you can run the benchmark locally and verify every detection channel yourself.</p>
+      </section>
+
+      <section>
+        <h2>Real dogfood verdicts on DevZane artifacts</h2>
+        <table>
+          <thead><tr><th>Artifact</th><th>Verdict</th><th>Exit</th><th>What AirProof proved</th></tr></thead>
+          <tbody>
+            <tr><td><code>satsledger-offline.html</code></td><td class="pass">PASS</td><td><code>0</code></td><td>Zero external requests during interactive 2026 demo reconciliation inside verified netns.</td></tr>
+            <tr><td><code>devzane.ai</code> homepage</td><td class="pass">PASS</td><td><code>0</code></td><td><code>_headers</code> replayed; canonical/OG/anchors disclosed with zero outbound contact.</td></tr>
+            <tr><td><code>bruce-wedding/index.html</code></td><td class="fail">FAIL</td><td><code>1</code></td><td>Caught external fonts, HLS media, and stream endpoints aborted inside netns.</td></tr>
+            <tr><td><code>proofcam/verifier/offline</code></td><td class="inc">INCONCLUSIVE</td><td><code>2</code></td><td>Honest boundary disclosure on service-worker/cache fetch layer (no false green).</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>What&rsquo;s in the $49 perpetual release</h2>
+        <p>Complete MIT CLI + Node ESM library, verified Linux network-namespace runner, <code>airproof-evidence.v1</code> JSON schema &amp; validator, self-contained zero-JS HTML report renderer, 18-case adversarial oracle suite, and CI integration templates.</p>
+        <p class="note">Preview page only &mdash; not yet published live. Pay once by card, Apple Pay where available, or Bitcoin once activated on DevZane Storefront.</p>
+      </section>
+    </main>
+
+    <footer>&copy; 2026 DevZane &middot; Staged overnight R&amp;D release preview</footer>
+  </div>
+</body>
+</html>

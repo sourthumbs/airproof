@@ -1,0 +1,275 @@
+{
+  "schema": "airproof-evidence.v1",
+  "mode": "inspect",
+  "verdict": "INCONCLUSIVE",
+  "exitCode": 2,
+  "environment": {
+    "node": "26.15.1",
+    "playwright": null,
+    "chromium": null,
+    "isolation": "unused",
+    "headers": "unused"
+  },
+  "artifact": {
+    "complete": true,
+    "sha256": "dec5dd0235c71e8b2035e87b64aaebdc213cc6d975a6e220d2789fa753c4f43d",
+    "entry": "f6",
+    "files": [
+      {
+        "id": "f1",
+        "pathSha256": "fddf6277c3cfc353553f23e248adc299caae322fd1e29848baf53b37a9d7fa41",
+        "bytes": 13922,
+        "sha256": "e9e5ca2ac8048efde26a1fdae49b829b792cca71c23baf578f424dd2f089d031"
+      },
+      {
+        "id": "f2",
+        "pathSha256": "a5b6508721f10c0fb40f7c0428a7b7de16c51c5a4c1d5c43f24e584da3cfb4eb",
+        "bytes": 7243,
+        "sha256": "e6790d98bedcf86a110e8b1c9f58e1ac035490b4050aed181e7620273e607e65"
+      },
+      {
+        "id": "f3",
+        "pathSha256": "ffd1a6bbdcab9206c415a35b784f1d8c5e460bd63a78e761863f89be8be03728",
+        "bytes": 7755,
+        "sha256": "65d20816c1f8be23e92c1a09d647dc32199c2bab4e0ca8e03b1f873afafd84fe"
+      },
+      {
+        "id": "f4",
+        "pathSha256": "0a7e9e154349bc01a35bb22f74225c65f370da7109baa47ed19921649696b851",
+        "bytes": 22085,
+        "sha256": "518328c9b1e6c7248517c7bf9caf8528d2adb9da87dc41f32ebd1df17aea31f5"
+      },
+      {
+        "id": "f5",
+        "pathSha256": "00d3743884327f4b79c1df458edf83708d01107e50cc18e45feb62d07c6b8f38",
+        "bytes": 17309,
+        "sha256": "1ef58da3c64af5731f8101148ad9aee12f30db2f1b9da62e5c1131bf7529e126"
+      },
+      {
+        "id": "f6",
+        "pathSha256": "0eb547304658805aad788d320f10bf1f292797b5e6d745a3bf617584da017051",
+        "bytes": 8321,
+        "sha256": "afaa98ac321709b140eb12260aca7adb945256d33301d6c8e84dc6081996f758"
+      },
+      {
+        "id": "f7",
+        "pathSha256": "bc156b088b24450ef609164d8465d7723bb0a44a1c456f5a196e5ca340de1185",
+        "bytes": 717,
+        "sha256": "e3e57ca5a02c40772e209227bc5381406a1aaa9e53ee688b471956721ca25c2c"
+      },
+      {
+        "id": "f8",
+        "pathSha256": "8bb5fdf999e793307e71431b7817c2d731a8d5dee0c21330308f8b3bc513f078",
+        "bytes": 63124,
+        "sha256": "1fc39aa2ac7ef3442f56318090c39204a42983ce1eedc539f88c18bfdc035ec0"
+      },
+      {
+        "id": "f9",
+        "pathSha256": "a66d56ac2a69352bae098fd156b90933eaf86f5ebe1c99a9ceac015fc2effab9",
+        "bytes": 11617,
+        "sha256": "1d510e2c572437f3ebed240317cf57ddaeea01e111f5469be73e0b3485061868"
+      },
+      {
+        "id": "f10",
+        "pathSha256": "4bf19ba58dc8ea29d3977699ebcb1aaf2bc12441939754be7038e7fd13141ce0",
+        "bytes": 13481,
+        "sha256": "5fc705f4425e65f194beae11bb8d7fc2f1710cfd09453f3a8817499e28ea0412"
+      }
+    ]
+  },
+  "staticFindings": [
+    {
+      "file": "f1",
+      "offset": 3088,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u2",
+      "policy": "active"
+    },
+    {
+      "file": "f1",
+      "offset": 8588,
+      "kind": "serviceWorker",
+      "scope": "self",
+      "endpoint": "u1",
+      "policy": "active"
+    },
+    {
+      "file": "f6",
+      "offset": 422,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u3",
+      "policy": "active"
+    },
+    {
+      "file": "f6",
+      "offset": 483,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u4",
+      "policy": "active"
+    },
+    {
+      "file": "f6",
+      "offset": 557,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u5",
+      "policy": "active"
+    },
+    {
+      "file": "f6",
+      "offset": 648,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u6",
+      "policy": "active"
+    },
+    {
+      "file": "f6",
+      "offset": 702,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u7",
+      "policy": "active"
+    },
+    {
+      "file": "f6",
+      "offset": 909,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u9",
+      "policy": "active"
+    },
+    {
+      "file": "f6",
+      "offset": 8245,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u13",
+      "policy": "active"
+    },
+    {
+      "file": "f8",
+      "offset": 19293,
+      "kind": "other",
+      "scope": "external",
+      "endpoint": "u14",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f8",
+      "offset": 19320,
+      "kind": "other",
+      "scope": "external",
+      "endpoint": "u15",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f9",
+      "offset": 0,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u16",
+      "policy": "active"
+    },
+    {
+      "file": "f10",
+      "offset": 5925,
+      "kind": "connect",
+      "scope": "unknown",
+      "endpoint": null,
+      "policy": "unresolved"
+    }
+  ],
+  "runtimeObservations": [],
+  "reconciliation": [
+    {
+      "finding": 0,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 1,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 2,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 3,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 4,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 5,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 6,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 7,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 8,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 9,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 10,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 11,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 12,
+      "observation": null,
+      "relation": "staticOnly"
+    }
+  ],
+  "limits": [
+    "bounded",
+    "staticOnly"
+  ],
+  "redactions": [
+    {
+      "field": "host",
+      "count": 2
+    },
+    {
+      "field": "path",
+      "count": 13
+    }
+  ],
+  "scenarioResult": {
+    "sha256": null,
+    "status": "unused",
+    "planned": 0,
+    "completed": 0,
+    "reason": "none"
+  }
+}

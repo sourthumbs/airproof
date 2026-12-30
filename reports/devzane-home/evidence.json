@@ -1,0 +1,472 @@
+{
+  "schema": "airproof-evidence.v1",
+  "mode": "audit",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "environment": {
+    "node": "26.15.1",
+    "playwright": "1.66.1",
+    "chromium": "159.0.8154.112",
+    "isolation": "verified",
+    "headers": "replayed"
+  },
+  "artifact": {
+    "complete": true,
+    "sha256": "740bb0bfda71842a214f79639c286d7d639eb4b043a17d09ae76593e6086bec6",
+    "entry": "f4",
+    "files": [
+      {
+        "id": "f1",
+        "pathSha256": "36d2e18f82e5a1b5840515b6b51620fa614e3863b5767a9f5c7634843216e7d3",
+        "bytes": 1526,
+        "sha256": "de624476a3ea5256569ebf9f47319d9550f194d9fb284175e324244737196b9a"
+      },
+      {
+        "id": "f2",
+        "pathSha256": "5d5c37985da04ceaa1333db1e388ce62c7fb615fe5a88e0d8c408e3ce7d570ed",
+        "bytes": 2294,
+        "sha256": "d3465eac089fee7b537c125a853a15de0c9d5812e41f8a2c1f5f133888f42098"
+      },
+      {
+        "id": "f3",
+        "pathSha256": "41447798d3485885d856f6cbcf1a832c0f6d807080938b9f3967a03d877d3df4",
+        "bytes": 238,
+        "sha256": "9ed52a9c454588a8b066dbba26c50bc5e223d6c31a0ac3e161cebf4b3855b33e"
+      },
+      {
+        "id": "f4",
+        "pathSha256": "0eb547304658805aad788d320f10bf1f292797b5e6d745a3bf617584da017051",
+        "bytes": 5975,
+        "sha256": "dbae27b58f559563640b6e0c9102f60a2b66bd4c2c1ae21307dde5edb244f824"
+      },
+      {
+        "id": "f5",
+        "pathSha256": "f43a9e2f7da89777ca234fc2f236252b27a44652586c9514b243e81bf1b19114",
+        "bytes": 1248,
+        "sha256": "33c85b478f6c44e167f35723f3f87292e3431e0a0bafb82927d404647a28681f"
+      },
+      {
+        "id": "f6",
+        "pathSha256": "bf056a3ec436f605c2d9af06c55c5dfd0dd4bc182fc8ec4577def099cb97473d",
+        "bytes": 296,
+        "sha256": "652bd4ec010567800b3c18a26ad02d2bf2cb9f58c8a3d646f90f0725cdd3e6f7"
+      },
+      {
+        "id": "f7",
+        "pathSha256": "b78be019f1dc6d57753ea900c3805b114cd53ab7c0db836cc081836df1b99b7a",
+        "bytes": 5561,
+        "sha256": "8efcfb9bf75bff570d9ead7da3a5fff81539562375582b08d9a28d879be33621"
+      }
+    ]
+  },
+  "staticFindings": [
+    {
+      "file": "f4",
+      "offset": 715,
+      "kind": "metadata",
+      "scope": "external",
+      "endpoint": "u1",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 867,
+      "kind": "metadata",
+      "scope": "external",
+      "endpoint": "u1",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 1234,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u2",
+      "policy": "active"
+    },
+    {
+      "file": "f4",
+      "offset": 1294,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u3",
+      "policy": "active"
+    },
+    {
+      "file": "f4",
+      "offset": 1364,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u4",
+      "policy": "active"
+    },
+    {
+      "file": "f4",
+      "offset": 1443,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u5",
+      "policy": "active"
+    },
+    {
+      "file": "f4",
+      "offset": 1502,
+      "kind": "navigation",
+      "scope": "inert",
+      "endpoint": null,
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 1636,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u3",
+      "policy": "active"
+    },
+    {
+      "file": "f4",
+      "offset": 1772,
+      "kind": "navigation",
+      "scope": "inert",
+      "endpoint": null,
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 1813,
+      "kind": "navigation",
+      "scope": "inert",
+      "endpoint": null,
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 1852,
+      "kind": "navigation",
+      "scope": "inert",
+      "endpoint": null,
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 2345,
+      "kind": "navigation",
+      "scope": "external",
+      "endpoint": "u7",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 3023,
+      "kind": "navigation",
+      "scope": "external",
+      "endpoint": "u7",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 3130,
+      "kind": "navigation",
+      "scope": "external",
+      "endpoint": "u7",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 3358,
+      "kind": "navigation",
+      "scope": "external",
+      "endpoint": "u8",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 3699,
+      "kind": "navigation",
+      "scope": "external",
+      "endpoint": "u8",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 4066,
+      "kind": "navigation",
+      "scope": "external",
+      "endpoint": "u8",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 4169,
+      "kind": "navigation",
+      "scope": "external",
+      "endpoint": "u8",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 4795,
+      "kind": "navigation",
+      "scope": "inert",
+      "endpoint": null,
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 5027,
+      "kind": "navigation",
+      "scope": "external",
+      "endpoint": "u9",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 5242,
+      "kind": "navigation",
+      "scope": "external",
+      "endpoint": "u10",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 5453,
+      "kind": "navigation",
+      "scope": "external",
+      "endpoint": "u11",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 5746,
+      "kind": "navigation",
+      "scope": "external",
+      "endpoint": "u12",
+      "policy": "disclosure"
+    },
+    {
+      "file": "f4",
+      "offset": 5820,
+      "kind": "navigation",
+      "scope": "inert",
+      "endpoint": null,
+      "policy": "disclosure"
+    }
+  ],
+  "runtimeObservations": [
+    {
+      "step": 0,
+      "kind": "navigation",
+      "scope": "self",
+      "endpoint": "u14",
+      "source": "page",
+      "evidence": "cdp",
+      "outcome": "completed"
+    },
+    {
+      "step": 0,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u5",
+      "source": "page",
+      "evidence": "cdp",
+      "outcome": "completed"
+    },
+    {
+      "step": 0,
+      "kind": "resource",
+      "scope": "self",
+      "endpoint": "u3",
+      "source": "page",
+      "evidence": "cdp",
+      "outcome": "completed"
+    },
+    {
+      "step": 0,
+      "kind": "other",
+      "scope": "self",
+      "endpoint": "u3",
+      "source": "page",
+      "evidence": "cdp",
+      "outcome": "completed"
+    },
+    {
+      "step": 1,
+      "kind": "other",
+      "scope": "self",
+      "endpoint": "u2",
+      "source": "page",
+      "evidence": "cdp",
+      "outcome": "browserFailed"
+    }
+  ],
+  "reconciliation": [
+    {
+      "finding": 3,
+      "observation": 2,
+      "relation": "both"
+    },
+    {
+      "finding": 5,
+      "observation": 1,
+      "relation": "both"
+    },
+    {
+      "finding": 7,
+      "observation": 2,
+      "relation": "both"
+    },
+    {
+      "finding": 0,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 1,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 2,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 4,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 6,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 8,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 9,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 10,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 11,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 12,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 13,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 14,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 15,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 16,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 17,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 18,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 19,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 20,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 21,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 22,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 23,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": null,
+      "observation": 0,
+      "relation": "runtimeOnly"
+    },
+    {
+      "finding": null,
+      "observation": 3,
+      "relation": "runtimeOnly"
+    },
+    {
+      "finding": null,
+      "observation": 4,
+      "relation": "runtimeOnly"
+    }
+  ],
+  "limits": [
+    "bounded"
+  ],
+  "redactions": [
+    {
+      "field": "fragment",
+      "count": 4
+    },
+    {
+      "field": "host",
+      "count": 13
+    },
+    {
+      "field": "path",
+      "count": 15
+    },
+    {
+      "field": "headers",
+      "count": 5
+    },
+    {
+      "field": "scenario",
+      "count": 3
+    }
+  ],
+  "scenarioResult": {
+    "sha256": "305ea43bc774a3b81db5e4e6cbe2a693f3b1fc21731485598331a1020ca1be08",
+    "status": "passed",
+    "planned": 4,
+    "completed": 4,
+    "reason": "none"
+  }
+}

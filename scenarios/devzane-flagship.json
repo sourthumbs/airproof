@@ -1,0 +1,10 @@
+{
+  "id": "devzane-flagship-render",
+  "required": false,
+  "description": "Load devzane.ai flagship homepage and verify product sections render with zero external requests.",
+  "steps": [
+    { "assertVisible": "#products" },
+    { "assertText": { "selector": "#products", "contains": "SatsLedger" } },
+    { "assertText": { "selector": "#products", "contains": "Phantom Check" } }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "schema": "airproof-evidence.v1",
+  "mode": "audit",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "environment": {
+    "node": "26.15.1",
+    "playwright": "1.66.1",
+    "chromium": "159.0.8154.112",
+    "isolation": "verified",
+    "headers": "absent"
+  },
+  "artifact": {
+    "complete": true,
+    "sha256": "c0fe5775077d4b14a20a1c48dfa665ee9e2da8f6780903aa3f3e049e34a44b48",
+    "entry": "f1",
+    "files": [
+      {
+        "id": "f1",
+        "pathSha256": "3e05e4146a35dd5a02247bd2ff3c0ed508ece037bddc1c6de33a0945c8f1c0fd",
+        "bytes": 6118,
+        "sha256": "899f41249c9df56c83eb78d0bf3cd6fc867e8a2025b81e19036a4b7e57b50276"
+      }
+    ]
+  },
+  "staticFindings": [],
+  "runtimeObservations": [
+    {
+      "step": 0,
+      "kind": "navigation",
+      "scope": "self",
+      "endpoint": "u1",
+      "source": "page",
+      "evidence": "cdp",
+      "outcome": "completed"
+    }
+  ],
+  "reconciliation": [
+    {
+      "finding": null,
+      "observation": 0,
+      "relation": "runtimeOnly"
+    }
+  ],
+  "limits": [
+    "bounded"
+  ],
+  "redactions": [
+    {
+      "field": "path",
+      "count": 1
+    },
+    {
+      "field": "headers",
+      "count": 1
+    }
+  ],
+  "scenarioResult": {
+    "sha256": null,
+    "status": "passed",
+    "planned": 1,
+    "completed": 1,
+    "reason": "none"
+  }
+}

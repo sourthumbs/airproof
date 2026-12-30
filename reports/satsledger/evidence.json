@@ -1,0 +1,100 @@
+{
+  "schema": "airproof-evidence.v1",
+  "mode": "audit",
+  "verdict": "PASS",
+  "exitCode": 0,
+  "environment": {
+    "node": "26.15.1",
+    "playwright": "1.66.1",
+    "chromium": "159.0.8154.112",
+    "isolation": "verified",
+    "headers": "absent"
+  },
+  "artifact": {
+    "complete": true,
+    "sha256": "6cb456c3e6b014439c6f170103e7d9b0b5d4d4e77a6229fc71800c9af1280fdd",
+    "entry": "f1",
+    "files": [
+      {
+        "id": "f1",
+        "pathSha256": "ec0e6f08f8ab676d6fb819491b7107defa606f8af8be5fda30548f52a51039a7",
+        "bytes": 261915,
+        "sha256": "9356708a6cf88ee1f04f63145c388748d1f5790a71159b93ef24a7d64857fd5a"
+      }
+    ]
+  },
+  "staticFindings": [
+    {
+      "file": "f1",
+      "offset": 500,
+      "kind": "resource",
+      "scope": "inert",
+      "endpoint": null,
+      "policy": "disclosure"
+    },
+    {
+      "file": "f1",
+      "offset": 227751,
+      "kind": "other",
+      "scope": "external",
+      "endpoint": "u1",
+      "policy": "disclosure"
+    }
+  ],
+  "runtimeObservations": [
+    {
+      "step": 0,
+      "kind": "navigation",
+      "scope": "self",
+      "endpoint": "u2",
+      "source": "page",
+      "evidence": "cdp",
+      "outcome": "completed"
+    }
+  ],
+  "reconciliation": [
+    {
+      "finding": 0,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": 1,
+      "observation": null,
+      "relation": "staticOnly"
+    },
+    {
+      "finding": null,
+      "observation": 0,
+      "relation": "runtimeOnly"
+    }
+  ],
+  "limits": [
+    "bounded"
+  ],
+  "redactions": [
+    {
+      "field": "host",
+      "count": 1
+    },
+    {
+      "field": "path",
+      "count": 1
+    },
+    {
+      "field": "headers",
+      "count": 1
+    },
+    {
+      "field": "scenario",
+      "count": 4
+    }
+  ],
+  "scenarioResult": {
+    "sha256": "56a2629b7c11a1acccdef87cd4f3e911bb4e1d7ab1abedd73580aa145a0ff22b",
+    "status": "passed",
+    "planned": 5,
+    "completed": 5,
+    "reason": "none"
+  }
+}

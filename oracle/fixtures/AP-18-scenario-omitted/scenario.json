@@ -1,0 +1,9 @@
+{
+  "id": "activate",
+  "required": true,
+  "steps": [
+    {
+      "click": "#go"
+    }
+  ]
+}

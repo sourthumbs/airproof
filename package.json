@@ -1,0 +1,34 @@
+{
+  "name": "airproof",
+  "version": "1.0.0",
+  "description": "Inspect a local web release, exercise it in an isolated Chromium network namespace, and generate a shareable, honest evidence report of network access attempts.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "airproof": "./bin/airproof.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/unit.test.mjs test/adversarial.test.mjs test/owned-apps.test.mjs",
+    "test:unit": "node --test test/unit.test.mjs",
+    "test:adversarial": "node --test test/adversarial.test.mjs",
+    "test:owned": "node --test test/owned-apps.test.mjs"
+  },
+  "keywords": [
+    "offline",
+    "privacy",
+    "security",
+    "audit",
+    "playwright",
+    "network-isolation",
+    "reproducible-evidence"
+  ],
+  "dependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

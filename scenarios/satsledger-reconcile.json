@@ -1,0 +1,11 @@
+{
+  "id": "satsledger-2026-demo-reconcile",
+  "required": false,
+  "description": "Load the built-in 2026 multi-wallet demo dataset in SatsLedger and verify reconciliation KPIs render with zero external network contact.",
+  "steps": [
+    { "click": "#load-demo" },
+    { "wait": 300 },
+    { "assertVisible": "#kpi-reconciled-sats" },
+    { "assertText": { "selector": "#kpi-reconciled-sats", "contains": "sats" } }
+  ]
+}
