@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>AirProof evidence</title>
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-0h48kTmvpv8K6DS0YvH6Z2kJLvCeSeIk1qbOGg9KRJU='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-1qtNrw5VSqa4GSgPZHZDQTFU2v8AGa1jFnpunCqte6o='; base-uri 'none'; form-action 'none'">
   <style>
     :root { --paper:#f8f9f4; --ink:#102923; --muted:#435953; --rule:#d1d9ce; --surface:#ffffff; --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
     * { box-sizing:border-box; }
@@ -26,6 +26,7 @@
     dd { margin:0; word-break:break-all; }
     code { font-family:var(--mono); font-size:0.84em; background:#f0f3ec; padding:1px 5px; border-radius:4px; }
     .hash { word-break:break-all; font-size:0.78em; }
+    .ep-id { color:var(--muted); font-family:var(--mono); font-size:0.8em; }
     .table-wrap { overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font-size:0.88rem; }
     caption { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
@@ -64,12 +65,12 @@
 
       <section>
         <h2>Attempted External Contacts, Active Findings &amp; Boundaries (1)</h2>
-        <div class="table-wrap"><table><caption>Attempted external contacts, active static findings, and unresolved or boundary observations</caption><thead><tr><th scope="col">Layer</th><th scope="col">Kind</th><th scope="col">Endpoint ID</th><th scope="col">Source / Location</th><th scope="col">Outcome / Policy</th></tr></thead><tbody><tr><td>static (unresolved)</td><td><code>connect</code></td><td><code>unresolved</code></td><td>f10 @ byte 5925</td><td><strong>unresolved</strong></td></tr></tbody></table></div>
+        <div class="table-wrap"><table><caption>Attempted external contacts, active static findings, and unresolved or boundary observations</caption><thead><tr><th scope="col">Layer</th><th scope="col">Kind</th><th scope="col">Sanitized Destination</th><th scope="col">Source / Location</th><th scope="col">Outcome / Policy</th></tr></thead><tbody><tr><td>static (unresolved)</td><td><code>connect</code></td><td><code>unresolved</code></td><td>f10 @ byte 5925</td><td><strong>unresolved</strong></td></tr></tbody></table></div>
       </section>
 
       <section>
         <h2>Passive Disclosures Without Contact (2)</h2>
-        <div class="table-wrap"><table><caption>Passive disclosures that made no outbound contact</caption><thead><tr><th scope="col">Location</th><th scope="col">Kind</th><th scope="col">Scope</th><th scope="col">Endpoint ID</th></tr></thead><tbody><tr><td><code>f8</code> @ 19293</td><td><code>other</code></td><td><code>external</code></td><td><code>u14</code></td></tr><tr><td><code>f8</code> @ 19320</td><td><code>other</code></td><td><code>external</code></td><td><code>u15</code></td></tr></tbody></table></div>
+        <div class="table-wrap"><table><caption>Passive disclosures that made no outbound contact</caption><thead><tr><th scope="col">Location</th><th scope="col">Kind</th><th scope="col">Scope</th><th scope="col">Sanitized Reference</th></tr></thead><tbody><tr><td><code>f8</code> @ 19293</td><td><code>other</code></td><td><code>external</code></td><td><code>https://proofcam.me/</code> <span class="ep-id">(u14)</span></td></tr><tr><td><code>f8</code> @ 19320</td><td><code>other</code></td><td><code>external</code></td><td><code>https://staging.devzane.ai/</code> <span class="ep-id">(u15)</span></td></tr></tbody></table></div>
       </section>
 
       <section>
@@ -84,8 +85,8 @@
       <section>
         <h2>Redaction &amp; Reproducibility</h2>
         <dl>
-          <dt>Secrets / fields redacted</dt><dd><strong>15</strong> (host: 2 &middot; path: 13) &mdash; raw credentials, queries, fragments, hostnames, headers, bodies, and host paths are omitted.</dd>
-          <dt>Reproduce locally</dt><dd><pre>airproof inspect &lt;target-path&gt;</pre></dd>
+          <dt>Sensitive fields redacted</dt><dd><strong>15</strong> (host: 2 &middot; path: 13) &mdash; credentials replaced with <code>***:***@</code>, query values replaced with <code>***</code>, fragments/headers/bodies/host paths omitted; canonical JSON persists opaque IDs only.</dd>
+          <dt>Reproduce locally</dt><dd><pre>airproof inspect ./offline</pre></dd>
         </dl>
       </section>
 

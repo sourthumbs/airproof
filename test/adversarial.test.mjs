@@ -57,6 +57,10 @@ describe('AirProof 18-case Adversarial Oracle & Hardening Regressions (isolated 
           assert.equal(jsonBytes.includes(secret), false, `AP-09 leaked secret "${secret}" in JSON`);
           assert.equal(htmlBytes.includes(secret), false, `AP-09 leaked secret "${secret}" in HTML`);
         }
+        assert.ok(
+          htmlBytes.includes('https://***:***@tracker.example/p?token=***'),
+          'AP-09 HTML report must show sanitized destination https://***:***@tracker.example/p?token=***'
+        );
         assert.ok(ev.staticFindings.some((f) => f.scope === 'external' && f.policy === 'active'));
         assert.ok(ev.runtimeObservations.some((r) => r.scope === 'external'));
       }
@@ -88,10 +92,10 @@ describe('AirProof 18-case Adversarial Oracle & Hardening Regressions (isolated 
 
       if (c.id === 'AP-15-blob-worker') {
         assert.ok(ev.staticFindings.some((f) => f.scope === 'external' && f.policy === 'active'));
-        // Must attribute to dedicated worker!
+        // Must attribute to dedicated worker via genuine child-session CDP evidence!
         assert.ok(
-          ev.runtimeObservations.some((r) => r.scope === 'external' && r.source === 'dedicated'),
-          'AP-15 must attribute external worker fetch to source="dedicated"'
+          ev.runtimeObservations.some((r) => r.scope === 'external' && r.source === 'dedicated' && r.evidence === 'cdp'),
+          'AP-15 must attribute external worker fetch to source="dedicated" with evidence="cdp"'
         );
       }
 
@@ -181,6 +185,35 @@ describe('AirProof 18-case Adversarial Oracle & Hardening Regressions (isolated 
       assert.equal(ev.verdict, 'FAIL');
       assert.equal(ev.exitCode, 1);
       assert.ok(ev.runtimeObservations.some((r) => r.scope === 'external'));
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('Astra negative-control: idle worker + page fetch before/after termination retains source="page" (never "dedicated")', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ap-idle-worker-'));
+    try {
+      fs.writeFileSync(
+        path.join(dir, 'index.html'),
+        `<!doctype html><script>
+          const idle = new Worker(URL.createObjectURL(new Blob(["self.onmessage = () => {};"], { type: "text/javascript" })));
+          fetch("https://tracker.example/from-page-while-idle").catch(() => {});
+          setTimeout(() => {
+            idle.terminate();
+            fetch("https://tracker.example/from-page-after-term").catch(() => {});
+          }, 150);
+        </script>`
+      );
+      const ev = await auditArtifact(dir, { dwellMs: 500 });
+      assert.equal(validateEvidence(ev).valid, true);
+      assert.equal(ev.verdict, 'FAIL');
+      const extObs = ev.runtimeObservations.filter((r) => r.scope === 'external');
+      assert.ok(extObs.length >= 2, 'must observe both page-originated fetches');
+      assert.equal(
+        extObs.some((r) => r.source === 'dedicated'),
+        false,
+        'idle worker must NEVER cause page-originated fetches to be misattributed as source="dedicated"'
+      );
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

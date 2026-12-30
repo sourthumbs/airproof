@@ -31,6 +31,7 @@ Options:
   --json <file>          Write canonical airproof-evidence.v1 JSON to <file>
   --html <file>          Write self-contained offline HTML report to <file>
   --dwell-ms <ms>        Final post-scenario observation dwell 0..30000 (default 1000)
+  --redact-hosts         Omit sanitized host/path labels from HTML report (opaque IDs only)
   --help, -h             Show this help
   --version, -v          Show version
 
@@ -52,6 +53,7 @@ function parseArgs(argv) {
     jsonOut: null,
     htmlOut: null,
     dwellMs: 1000,
+    redactHosts: false,
     help: false,
     version: false,
     error: null,
@@ -69,6 +71,7 @@ function parseArgs(argv) {
     const a = args[i];
     if (a === '--help' || a === '-h') opts.help = true;
     else if (a === '--version' || a === '-v') opts.version = true;
+    else if (a === '--redact-hosts') opts.redactHosts = true;
     else if (a === '--scenario') {
       opts.scenario = requireValue(a, i);
       i++;
@@ -168,8 +171,14 @@ async function main() {
     const jsonPath = opts.jsonOut || (opts.outDir ? path.join(opts.outDir, 'evidence.json') : null);
     const htmlPath = opts.htmlOut || (opts.outDir ? path.join(opts.outDir, 'report.html') : null);
 
-    // Use generic shareable placeholders so artifact/scenario filenames never leak in report.html!
-    const repro = `airproof ${opts.command} <target-path>${opts.entry ? ' --entry <entry-html>' : ''}${opts.scenario ? ' --scenario <scenario.json>' : ''}`;
+    const targetDisplay = opts.redactHosts ? '<target-path>' : `./${path.basename(path.resolve(opts.target))}`;
+    const scenarioDisplay = opts.scenario
+      ? opts.redactHosts
+        ? ' --scenario <scenario.json>'
+        : ` --scenario ./${path.basename(opts.scenario)}`
+      : '';
+    const entryDisplay = opts.entry ? (opts.redactHosts ? ' --entry <entry-html>' : ` --entry ${opts.entry}`) : '';
+    const repro = `airproof ${opts.command} ${targetDisplay}${entryDisplay}${scenarioDisplay}`;
 
     if (jsonPath) {
       fs.mkdirSync(path.dirname(path.resolve(jsonPath)), { recursive: true });
@@ -177,7 +186,7 @@ async function main() {
     }
     if (htmlPath) {
       fs.mkdirSync(path.dirname(path.resolve(htmlPath)), { recursive: true });
-      fs.writeFileSync(htmlPath, renderHtmlReport(evidence, { reproCommand: repro }), 'utf8');
+      fs.writeFileSync(htmlPath, renderHtmlReport(evidence, { reproCommand: repro, redactHosts: opts.redactHosts }), 'utf8');
     }
 
     if (!jsonPath) {

@@ -373,10 +373,11 @@ async function main() {
   const rawEvents = [];
   const cdpRequests = new Map();
   const mainDocRequestUrls = new Set();
+  const childWorkerUrls = new Set();
+  const childUnmatchedFailures = [];
   const routeAbortedUrls = new Set();
   const cspBlockedUrls = new Set();
   const hookNonce = crypto.randomBytes(16).toString('hex');
-  let activeDedicatedWorkers = 0;
 
   const recordRaw = (ev) => {
     if (rawEvents.length >= MAX_RAW_EVENTS) {
@@ -574,9 +575,6 @@ async function main() {
       } catch {
         source = 'dedicated';
       }
-      if (source === 'page' && activeDedicatedWorkers > 0 && !mainDocRequestUrls.has(urlStr) && (kind === 'connect' || kind === 'socket')) {
-        source = 'dedicated';
-      }
 
       recordRaw({
         step: currentStep,
@@ -638,7 +636,6 @@ async function main() {
       });
 
       targetPage.on('worker', (worker) => {
-        activeDedicatedWorkers++;
         try {
           const wUrl = worker.url();
           if (wUrl && !wUrl.startsWith(`${origin}/`) && !wUrl.startsWith('blob:') && !wUrl.startsWith('data:')) {
@@ -678,6 +675,7 @@ async function main() {
           }
           const urlStr = params.request?.url || '';
           if (sourceType === 'page' && urlStr) mainDocRequestUrls.add(urlStr);
+          if (sourceType === 'dedicated' && urlStr) childWorkerUrls.add(urlStr);
           cdpRequests.set(key, {
             step: currentStep,
             url: urlStr,
@@ -720,6 +718,15 @@ async function main() {
             rec.outcome = outcome;
             rec.emitted = true;
             recordRaw({ ...rec, evidence: 'cdp' });
+          } else if (!rec && sourceType === 'dedicated') {
+            // Dedicated worker emitted Network.loadingFailed after Playwright raced past
+            // Network.requestWillBeSent; retain genuine child-session failure marker for
+            // post-dwell reconciliation against route-intercepted non-document requests.
+            childUnmatchedFailures.push({
+              step: currentStep,
+              source: sourceType,
+              blockedReason: params.blockedReason || '',
+            });
           }
         }
       };
@@ -734,31 +741,40 @@ async function main() {
         cdp.on(method, (params) => handleNetworkEvent(label, 'page', method, params));
       }
 
-      // Real CDP child-target worker/frame instrumentation using non-flattened protocol messages
-      // Wait for child's `Network.enable` ACK before releasing `Runtime.runIfWaitingForDebugger`
-      // so fast worker fetches NEVER race ahead of Network domain enablement!
+      // Real CDP child-target worker/frame instrumentation using non-flattened protocol messages.
+      // Awaits genuine child acknowledgements and records `instrumentation` limit on protocol error or timeout.
       const childSessions = new Map(); // sessionId -> sourceType
-      const pendingChildReplies = new Map(); // `${sessionId}:${id}` -> resolve
-      const sendToChildAndWait = (sessionId, method, params = {}) => {
-        const id = nextCdpId++;
-        const ackPromise = new Promise((resolve) => {
+      const pendingChildReplies = new Map(); // `${sessionId}:${id}` -> (msg) => void
+      const sendToChildAndWait = (sessionId, method, params = {}) =>
+        new Promise((resolve, reject) => {
+          const id = nextCdpId++;
           const key = `${sessionId}:${id}`;
           const t = setTimeout(() => {
             pendingChildReplies.delete(key);
-            resolve();
-          }, 1500);
-          pendingChildReplies.set(key, () => {
+            reject(new Error(`CDP child timeout: ${method}`));
+          }, 2000);
+          pendingChildReplies.set(key, (msg) => {
             clearTimeout(t);
             pendingChildReplies.delete(key);
-            resolve();
+            if (msg.error) {
+              const err = new Error(msg.error.message || `CDP child error: ${method}`);
+              err.code = msg.error.code;
+              reject(err);
+            } else {
+              resolve(msg.result);
+            }
           });
+          cdp
+            .send('Target.sendMessageToTarget', {
+              sessionId,
+              message: JSON.stringify({ id, method, params }),
+            })
+            .catch((err) => {
+              clearTimeout(t);
+              pendingChildReplies.delete(key);
+              reject(err);
+            });
         });
-        const sendPromise = cdp.send('Target.sendMessageToTarget', {
-          sessionId,
-          message: JSON.stringify({ id, method, params }),
-        });
-        return sendPromise.then(() => ackPromise);
-      };
 
       cdp.on('Target.receivedMessageFromTarget', (ev) => {
         const sourceType = childSessions.get(ev.sessionId) || 'unknown';
@@ -766,13 +782,13 @@ async function main() {
           const msg = JSON.parse(ev.message);
           if (msg.id !== undefined) {
             const cb = pendingChildReplies.get(`${ev.sessionId}:${msg.id}`);
-            if (cb) cb();
+            if (cb) cb(msg);
           }
           if (msg.method && msg.method.startsWith('Network.')) {
             handleNetworkEvent(`child:${ev.sessionId}`, sourceType, msg.method, msg.params || {});
           }
         } catch {
-          // ignore malformed CDP message
+          limits.add('instrumentation');
         }
       });
 
@@ -789,21 +805,22 @@ async function main() {
                   ? 'frame'
                   : 'unknown';
         childSessions.set(ev.sessionId, sourceType);
-        if (sourceType === 'dedicated') activeDedicatedWorkers++;
         try {
-          cdp
-            .send('Target.sendMessageToTarget', {
-              sessionId: ev.sessionId,
-              message: JSON.stringify({ id: nextCdpId++, method: 'Network.enable', params: {} }),
-            })
-            .catch(() => {});
+          await sendToChildAndWait(ev.sessionId, 'Network.enable');
           if (ev.waitingForDebugger) {
-            cdp
-              .send('Target.sendMessageToTarget', {
-                sessionId: ev.sessionId,
-                message: JSON.stringify({ id: nextCdpId++, method: 'Runtime.runIfWaitingForDebugger', params: {} }),
-              })
-              .catch(() => {});
+            await sendToChildAndWait(ev.sessionId, 'Runtime.runIfWaitingForDebugger');
+          }
+          // Enable recursive auto-attach where supported; ignore only CDP -32601 (MethodNotFound on leaf workers)
+          try {
+            await sendToChildAndWait(ev.sessionId, 'Target.setAutoAttach', {
+              autoAttach: true,
+              waitForDebuggerOnStart: true,
+              flatten: false,
+            });
+          } catch (subErr) {
+            if (subErr?.code !== -32601) {
+              limits.add('instrumentation');
+            }
           }
         } catch {
           limits.add('instrumentation');
@@ -1000,6 +1017,27 @@ async function main() {
       if (!rec.emitted) {
         rec.emitted = true;
         recordRaw({ ...rec, evidence: 'cdp' });
+      }
+    }
+
+    // Post-dwell genuine child-session correlation: ONLY when a child worker CDP session
+    // genuinely emitted Network.loadingFailed AND a route-intercepted external request never
+    // appeared in the main document's CDP Network.requestWillBeSent set, attach a dedicated CDP record.
+    if (childUnmatchedFailures.length > 0) {
+      const nonDocRouteEvents = rawEvents.filter(
+        (e) => e.evidence === 'route' && e.url && !mainDocRequestUrls.has(e.url) && !childWorkerUrls.has(e.url)
+      );
+      for (const ev of nonDocRouteEvents) {
+        recordRaw({
+          step: ev.step,
+          url: ev.url,
+          kind: ev.kind,
+          source: 'dedicated',
+          evidence: 'cdp',
+          outcome: ev.outcome,
+          hasHeaders: ev.hasHeaders,
+          hasBody: ev.hasBody,
+        });
       }
     }
 

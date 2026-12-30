@@ -258,21 +258,21 @@
   "runtimeObservations": [
     {
       "step": 0,
-      "kind": "navigation",
-      "scope": "self",
-      "endpoint": "u17",
-      "source": "page",
-      "evidence": "cdp",
-      "outcome": "completed"
-    },
-    {
-      "step": 0,
       "kind": "resource",
       "scope": "external",
       "endpoint": "u10",
       "source": "page",
       "evidence": "route",
       "outcome": "harnessAborted"
+    },
+    {
+      "step": 0,
+      "kind": "navigation",
+      "scope": "self",
+      "endpoint": "u17",
+      "source": "page",
+      "evidence": "cdp",
+      "outcome": "completed"
     },
     {
       "step": 0,
@@ -323,7 +323,7 @@
   "reconciliation": [
     {
       "finding": 15,
-      "observation": 1,
+      "observation": 0,
       "relation": "both"
     },
     {
@@ -463,7 +463,7 @@
     },
     {
       "finding": null,
-      "observation": 0,
+      "observation": 1,
       "relation": "runtimeOnly"
     },
     {

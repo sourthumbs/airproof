@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>AirProof evidence</title>
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-LmAHL4VCH8biMmJ9lmWte3HxRrVAa0rG+ttyJ52Ddts='; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-KaMBwbMEd0J0SljVJu/Axu8aWe2+ER4tow55SD6yGTw='; base-uri 'none'; form-action 'none'">
   <style>
     :root { --paper:#f8f9f4; --ink:#102923; --muted:#435953; --rule:#d1d9ce; --surface:#ffffff; --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
     * { box-sizing:border-box; }
@@ -26,6 +26,7 @@
     dd { margin:0; word-break:break-all; }
     code { font-family:var(--mono); font-size:0.84em; background:#f0f3ec; padding:1px 5px; border-radius:4px; }
     .hash { word-break:break-all; font-size:0.78em; }
+    .ep-id { color:var(--muted); font-family:var(--mono); font-size:0.8em; }
     .table-wrap { overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font-size:0.88rem; }
     caption { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
@@ -54,8 +55,8 @@
       <section>
         <h2>Artifact &amp; Scenario</h2>
         <dl>
-          <dt>Artifact SHA-256</dt><dd><code class="hash">c0fe5775077d4b14a20a1c48dfa665ee9e2da8f6780903aa3f3e049e34a44b48</code></dd>
-          <dt>Snapshot size</dt><dd>6118 bytes across 1 file(s) &middot; complete: <code>true</code></dd>
+          <dt>Artifact SHA-256</dt><dd><code class="hash">344b09ae57270908d7adae8dc17d7b9fe62897623b620fce958f75e0010e6b14</code></dd>
+          <dt>Snapshot size</dt><dd>6092 bytes across 1 file(s) &middot; complete: <code>true</code></dd>
           <dt>Scenario</dt><dd>passed (1/1 steps, reason: none)</dd>
           <dt>Environment</dt><dd>Node <code>26.15.1</code> &middot; Playwright <code>1.66.1</code> &middot; Chromium <code>159.0.8154.112</code> &middot; Isolation: <code>verified</code> &middot; Headers: <code>absent</code></dd>
           <dt>Reconciliation</dt><dd><code>both: 0</code> &middot; <code>staticOnly: 0</code> &middot; <code>runtimeOnly: 1</code></dd>
@@ -84,8 +85,8 @@
       <section>
         <h2>Redaction &amp; Reproducibility</h2>
         <dl>
-          <dt>Secrets / fields redacted</dt><dd><strong>2</strong> (path: 1 &middot; headers: 1) &mdash; raw credentials, queries, fragments, hostnames, headers, bodies, and host paths are omitted.</dd>
-          <dt>Reproduce locally</dt><dd><pre>airproof audit &lt;target-path&gt;</pre></dd>
+          <dt>Sensitive fields redacted</dt><dd><strong>2</strong> (path: 1 &middot; headers: 1) &mdash; credentials replaced with <code>***:***@</code>, query values replaced with <code>***</code>, fragments/headers/bodies/host paths omitted; canonical JSON persists opaque IDs only.</dd>
+          <dt>Reproduce locally</dt><dd><pre>airproof audit ./airproof-preview.html</pre></dd>
         </dl>
       </section>
 
@@ -95,7 +96,7 @@
           <table>
             <caption>Snapshotted artifact files and SHA-256 digests</caption>
             <thead><tr><th scope="col">File ID</th><th scope="col">Bytes</th><th scope="col">Content SHA-256</th><th scope="col">Path SHA-256</th></tr></thead>
-            <tbody><tr><td><code>f1</code> (entry)</td><td>6118 B</td><td><code class="hash">899f41249c9df56c83eb78d0bf3cd6fc867e8a2025b81e19036a4b7e57b50276</code></td><td><code class="hash">3e05e4146a35dd5a02247bd2ff3c0ed508ece037bddc1c6de33a0945c8f1c0fd</code></td></tr></tbody>
+            <tbody><tr><td><code>f1</code> (entry)</td><td>6092 B</td><td><code class="hash">0ffb175dae1781a11f8b26eb870d62910c43f45dede27680d5cff3bd61b78923</code></td><td><code class="hash">3e05e4146a35dd5a02247bd2ff3c0ed508ece037bddc1c6de33a0945c8f1c0fd</code></td></tr></tbody>
           </table>
         </div>
       </section>

@@ -12,14 +12,14 @@
   },
   "artifact": {
     "complete": true,
-    "sha256": "c0fe5775077d4b14a20a1c48dfa665ee9e2da8f6780903aa3f3e049e34a44b48",
+    "sha256": "344b09ae57270908d7adae8dc17d7b9fe62897623b620fce958f75e0010e6b14",
     "entry": "f1",
     "files": [
       {
         "id": "f1",
         "pathSha256": "3e05e4146a35dd5a02247bd2ff3c0ed508ece037bddc1c6de33a0945c8f1c0fd",
-        "bytes": 6118,
-        "sha256": "899f41249c9df56c83eb78d0bf3cd6fc867e8a2025b81e19036a4b7e57b50276"
+        "bytes": 6092,
+        "sha256": "0ffb175dae1781a11f8b26eb870d62910c43f45dede27680d5cff3bd61b78923"
       }
     ]
   },

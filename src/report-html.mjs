@@ -69,6 +69,13 @@ export function renderHtmlReport(evidence, options = {}) {
   }
 
   const reproCommand = options.reproCommand || `airproof ${evidence.mode} <target-path>`;
+  const attachedLabels = evidence[Symbol.for('airproof.endpointLabels')] || {};
+  const endpointLabels = options.redactHosts === true ? {} : options.endpointLabels || attachedLabels;
+  const formatEndpoint = (ep) => {
+    if (!ep) return '<code>none</code>';
+    const label = Object.hasOwn(endpointLabels, ep) ? endpointLabels[ep] : null;
+    return label ? `<code>${escapeHtml(label)}</code> <span class="ep-id">(${escapeHtml(ep)})</span>` : `<code>${escapeHtml(ep)}</code>`;
+  };
   const meta = VERDICT_COPY[evidence.verdict] || VERDICT_COPY.INCONCLUSIVE;
 
   const totalBytes = evidence.artifact.files.reduce((acc, f) => acc + f.bytes, 0);
@@ -87,10 +94,14 @@ export function renderHtmlReport(evidence, options = {}) {
     if (Object.hasOwn(recCounts, r.relation)) recCounts[r.relation]++;
   }
 
+  const externalDisclosures = disclosures.filter((d) => d.scope === 'external');
+
   let claimLine = '';
   if (evidence.environment.isolation === 'verified' && evidence.verdict === 'PASS') {
     claimLine =
-      'No external network access was permitted during this isolated observation. No external activity was detected within the reported coverage.';
+      externalDisclosures.length > 0
+        ? `No external network access was permitted during this isolated observation. No outbound contact was detected; ${externalDisclosures.length} external URL reference(s) appear in the file as passive disclosures and were not requested.`
+        : 'No external network access was permitted during this isolated observation. No external activity was detected within the reported coverage.';
   } else if (evidence.environment.isolation === 'verified') {
     claimLine = 'No external network access was permitted during this isolated observation.';
   } else if (evidence.mode === 'inspect') {
@@ -114,17 +125,17 @@ export function renderHtmlReport(evidence, options = {}) {
   const contactsRows = [];
   for (const r of externalRuntime) {
     contactsRows.push(
-      `<tr><td>runtime</td><td><code>${escapeHtml(r.kind)}</code></td><td><code>${escapeHtml(r.endpoint || 'none')}</code></td><td>${escapeHtml(r.source)} / ${escapeHtml(r.evidence)}</td><td><strong>${escapeHtml(r.outcome)}</strong> (step ${escapeHtml(r.step)})</td></tr>`
+      `<tr><td>runtime</td><td><code>${escapeHtml(r.kind)}</code></td><td>${formatEndpoint(r.endpoint)}</td><td>${escapeHtml(r.source)} / ${escapeHtml(r.evidence)}</td><td><strong>${escapeHtml(r.outcome)}</strong> (step ${escapeHtml(r.step)})</td></tr>`
     );
   }
   for (const r of inconclusiveRuntime) {
     contactsRows.push(
-      `<tr><td>runtime (boundary)</td><td><code>${escapeHtml(r.kind)}</code></td><td><code>${escapeHtml(r.endpoint || 'none')}</code></td><td>${escapeHtml(r.source)} / ${escapeHtml(r.evidence)}</td><td><strong>${escapeHtml(r.outcome)}</strong> (scope: ${escapeHtml(r.scope)}, step ${escapeHtml(r.step)})</td></tr>`
+      `<tr><td>runtime (boundary)</td><td><code>${escapeHtml(r.kind)}</code></td><td>${formatEndpoint(r.endpoint)}</td><td>${escapeHtml(r.source)} / ${escapeHtml(r.evidence)}</td><td><strong>${escapeHtml(r.outcome)}</strong> (scope: ${escapeHtml(r.scope)}, step ${escapeHtml(r.step)})</td></tr>`
     );
   }
   for (const f of activeStatic) {
     contactsRows.push(
-      `<tr><td>static</td><td><code>${escapeHtml(f.kind)}</code></td><td><code>${escapeHtml(f.endpoint || 'none')}</code></td><td>${escapeHtml(f.file)} @ byte ${escapeHtml(f.offset)}</td><td><strong>${escapeHtml(f.policy)}</strong></td></tr>`
+      `<tr><td>static</td><td><code>${escapeHtml(f.kind)}</code></td><td>${formatEndpoint(f.endpoint)}</td><td>${escapeHtml(f.file)} @ byte ${escapeHtml(f.offset)}</td><td><strong>${escapeHtml(f.policy)}</strong></td></tr>`
     );
   }
   for (const f of unresolvedStatic) {
@@ -135,17 +146,17 @@ export function renderHtmlReport(evidence, options = {}) {
 
   const contactsTable =
     contactsRows.length > 0
-      ? `<div class="table-wrap"><table><caption>Attempted external contacts, active static findings, and unresolved or boundary observations</caption><thead><tr><th scope="col">Layer</th><th scope="col">Kind</th><th scope="col">Endpoint ID</th><th scope="col">Source / Location</th><th scope="col">Outcome / Policy</th></tr></thead><tbody>${contactsRows.join('')}</tbody></table></div>`
+      ? `<div class="table-wrap"><table><caption>Attempted external contacts, active static findings, and unresolved or boundary observations</caption><thead><tr><th scope="col">Layer</th><th scope="col">Kind</th><th scope="col">Sanitized Destination</th><th scope="col">Source / Location</th><th scope="col">Outcome / Policy</th></tr></thead><tbody>${contactsRows.join('')}</tbody></table></div>`
       : '<p class="empty">None observed within reported coverage.</p>';
 
   const disclosureRows = disclosures.map(
     (d) =>
-      `<tr><td><code>${escapeHtml(d.file)}</code> @ ${escapeHtml(d.offset)}</td><td><code>${escapeHtml(d.kind)}</code></td><td><code>${escapeHtml(d.scope)}</code></td><td><code>${escapeHtml(d.endpoint || 'inert')}</code></td></tr>`
+      `<tr><td><code>${escapeHtml(d.file)}</code> @ ${escapeHtml(d.offset)}</td><td><code>${escapeHtml(d.kind)}</code></td><td><code>${escapeHtml(d.scope)}</code></td><td>${d.endpoint ? formatEndpoint(d.endpoint) : '<code>inert</code>'}</td></tr>`
   );
 
   const disclosuresSection =
     disclosureRows.length > 0
-      ? `<div class="table-wrap"><table><caption>Passive disclosures that made no outbound contact</caption><thead><tr><th scope="col">Location</th><th scope="col">Kind</th><th scope="col">Scope</th><th scope="col">Endpoint ID</th></tr></thead><tbody>${disclosureRows.join('')}</tbody></table></div>`
+      ? `<div class="table-wrap"><table><caption>Passive disclosures that made no outbound contact</caption><thead><tr><th scope="col">Location</th><th scope="col">Kind</th><th scope="col">Scope</th><th scope="col">Sanitized Reference</th></tr></thead><tbody>${disclosureRows.join('')}</tbody></table></div>`
       : '<p class="empty">No passive external or inert disclosures recorded.</p>';
 
   const redactionSummary =
@@ -183,6 +194,7 @@ export function renderHtmlReport(evidence, options = {}) {
     dd { margin:0; word-break:break-all; }
     code { font-family:var(--mono); font-size:0.84em; background:#f0f3ec; padding:1px 5px; border-radius:4px; }
     .hash { word-break:break-all; font-size:0.78em; }
+    .ep-id { color:var(--muted); font-family:var(--mono); font-size:0.8em; }
     .table-wrap { overflow-x:auto; }
     table { width:100%; border-collapse:collapse; font-size:0.88rem; }
     caption { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
@@ -252,7 +264,7 @@ export function renderHtmlReport(evidence, options = {}) {
       <section>
         <h2>Redaction &amp; Reproducibility</h2>
         <dl>
-          <dt>Secrets / fields redacted</dt><dd><strong>${escapeHtml(totalRedactions)}</strong> (${redactionSummary}) &mdash; raw credentials, queries, fragments, hostnames, headers, bodies, and host paths are omitted.</dd>
+          <dt>Sensitive fields redacted</dt><dd><strong>${escapeHtml(totalRedactions)}</strong> (${redactionSummary}) &mdash; credentials replaced with <code>***:***@</code>, query values replaced with <code>***</code>, fragments/headers/bodies/host paths omitted; canonical JSON persists opaque IDs only.</dd>
           <dt>Reproduce locally</dt><dd><pre>${escapeHtml(reproCommand)}</pre></dd>
         </dl>
       </section>

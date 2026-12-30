@@ -17,7 +17,12 @@ export class RedactionLedger {
   constructor() {
     this._counts = new Map();
     this._endpointIds = new Map();
+    this._displayByEndpoint = new Map(); // u1 -> sanitized display URL (userinfo=***:***@, query values=***)
     this._nextEndpoint = 1;
+  }
+
+  getEndpointLabels() {
+    return Object.fromEntries(this._displayByEndpoint.entries());
   }
 
   record(field, n = 1) {
@@ -137,6 +142,20 @@ export class RedactionLedger {
     if (!endpoint) {
       endpoint = `u${this._nextEndpoint++}`;
       this._endpointIds.set(key, endpoint);
+      // Build sanitized display label: replace userinfo with ***:***@, replace every query value
+      // with *** while keeping parameter keys, omit fragment. Never persists raw secrets!
+      const auth = parsed.username || parsed.password ? '***:***@' : '';
+      const portPart = parsed.port ? `:${parsed.port}` : '';
+      let safeQuery = '';
+      if (parsed.search && parsed.search.length > 1) {
+        const keys = [];
+        for (const [qk] of parsed.searchParams.entries()) {
+          keys.push(`${qk}=***`);
+        }
+        safeQuery = keys.length ? `?${keys.join('&')}` : '?***';
+      }
+      const hostDisp = scope === 'self' ? '<local-origin>' : parsed.hostname.toLowerCase();
+      this._displayByEndpoint.set(endpoint, `${parsed.protocol}//${auth}${hostDisp}${portPart}${parsed.pathname}${safeQuery}`);
     }
 
     return { scope, endpoint };

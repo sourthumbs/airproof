@@ -93,6 +93,18 @@ function resolveScenarioInput(targetPath, snapshot, scenarioArg) {
   return { scenario: null, sha256: null, skippedRequired: false };
 }
 
+export const ENDPOINT_LABELS_SYM = Symbol.for('airproof.endpointLabels');
+
+function attachEndpointLabels(evidence, ledger) {
+  Object.defineProperty(evidence, ENDPOINT_LABELS_SYM, {
+    value: ledger.getEndpointLabels(),
+    enumerable: false,
+    configurable: false,
+    writable: false,
+  });
+  return evidence;
+}
+
 export async function inspectArtifact(targetPath, options = {}) {
   const snapshot = snapshotArtifact(targetPath, options);
   const ledger = new RedactionLedger();
@@ -102,28 +114,31 @@ export async function inspectArtifact(targetPath, options = {}) {
 
   const limits = ['bounded', 'staticOnly', ...snapshot.limits, ...scanLimits];
 
-  return buildEvidenceReport({
-    mode: 'inspect',
-    environment: {
-      node: cleanNodeVersion(),
-      playwright: null,
-      chromium: null,
-      isolation: 'unused',
-      headers: 'unused',
-    },
-    artifact: snapshot.artifact,
-    staticFindings,
-    runtimeObservations: [],
-    limits,
-    redactions: ledger.toArray(),
-    scenarioResult: {
-      sha256: null,
-      status: 'unused',
-      planned: 0,
-      completed: 0,
-      reason: 'none',
-    },
-  });
+  return attachEndpointLabels(
+    buildEvidenceReport({
+      mode: 'inspect',
+      environment: {
+        node: cleanNodeVersion(),
+        playwright: null,
+        chromium: null,
+        isolation: 'unused',
+        headers: 'unused',
+      },
+      artifact: snapshot.artifact,
+      staticFindings,
+      runtimeObservations: [],
+      limits,
+      redactions: ledger.toArray(),
+      scenarioResult: {
+        sha256: null,
+        status: 'unused',
+        planned: 0,
+        completed: 0,
+        reason: 'none',
+      },
+    }),
+    ledger
+  );
 }
 
 async function runDynamicAudit(mode, targetPath, options = {}) {
@@ -141,28 +156,31 @@ async function runDynamicAudit(mode, targetPath, options = {}) {
       scanLimits = s.limits;
     }
     const limits = ['bounded', ...(mode === 'observe' ? ['runtimeOnly'] : []), 'scenario', ...snapshot.limits, ...scanLimits];
-    return buildEvidenceReport({
-      mode,
-      environment: {
-        node: cleanNodeVersion(),
-        playwright: null,
-        chromium: null,
-        isolation: 'unused',
-        headers: 'unused',
-      },
-      artifact: snapshot.artifact,
-      staticFindings,
-      runtimeObservations: [],
-      limits,
-      redactions: ledger.toArray(),
-      scenarioResult: {
-        sha256: resolvedScenario.sha256,
-        status: 'skipped',
-        planned: resolvedScenario.planned ?? 1,
-        completed: 0,
-        reason: resolvedScenario.reason || 'setup',
-      },
-    });
+    return attachEndpointLabels(
+      buildEvidenceReport({
+        mode,
+        environment: {
+          node: cleanNodeVersion(),
+          playwright: null,
+          chromium: null,
+          isolation: 'unused',
+          headers: 'unused',
+        },
+        artifact: snapshot.artifact,
+        staticFindings,
+        runtimeObservations: [],
+        limits,
+        redactions: ledger.toArray(),
+        scenarioResult: {
+          sha256: resolvedScenario.sha256,
+          status: 'skipped',
+          planned: resolvedScenario.planned ?? 1,
+          completed: 0,
+          reason: resolvedScenario.reason || 'setup',
+        },
+      }),
+      ledger
+    );
   }
 
   if (!snapshot.artifact.complete || !snapshot.artifact.entry) {
@@ -270,22 +288,25 @@ async function runDynamicAudit(mode, targetPath, options = {}) {
     ...(workerResult.limits || []),
   ];
 
-  return buildEvidenceReport({
-    mode,
-    environment: {
-      node: cleanNodeVersion(),
-      playwright: workerResult.playwrightVersion || null,
-      chromium: workerResult.chromiumVersion || null,
-      isolation: workerResult.isolation || 'unverified',
-      headers: workerResult.headersState || 'unused',
-    },
-    artifact: snapshot.artifact,
-    staticFindings,
-    runtimeObservations,
-    limits,
-    redactions: ledger.toArray(),
-    scenarioResult: workerResult.scenarioResult,
-  });
+  return attachEndpointLabels(
+    buildEvidenceReport({
+      mode,
+      environment: {
+        node: cleanNodeVersion(),
+        playwright: workerResult.playwrightVersion || null,
+        chromium: workerResult.chromiumVersion || null,
+        isolation: workerResult.isolation || 'unverified',
+        headers: workerResult.headersState || 'unused',
+      },
+      artifact: snapshot.artifact,
+      staticFindings,
+      runtimeObservations,
+      limits,
+      redactions: ledger.toArray(),
+      scenarioResult: workerResult.scenarioResult,
+    }),
+    ledger
+  );
 }
 
 export function observeArtifact(targetPath, options = {}) {
